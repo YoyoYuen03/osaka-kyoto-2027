@@ -1,0 +1,1174 @@
+/* ==========================================================================
+   2027 Osaka & Kyoto 3-Person Mobile Web App — Logic & Sync Layer
+   ========================================================================== */
+
+/**
+ * --------------------------------------------------------------------------
+ * CLOUD SYNC ADAPTER HOOK (預留三人即時雲端同步介面)
+ * --------------------------------------------------------------------------
+ * 預設使用瀏覽器 localStorage 儲存；未來若要開啟 Yoyo / Tiffany / Kelly 即時同步，
+ * 可擇一填入 Firebase Firestore REST/SDK 或 Google Apps Script Web App URL，
+ * 並將 enabled 改為 true 即可無縫接軌。
+ */
+const CLOUD_SYNC_CONFIG = {
+  enabled: false,
+  provider: "apps_script", // "firebase" | "apps_script"
+  endpointUrl: "",         // 例如: "https://script.google.com/macros/s/YOUR_DEPLOY_ID/exec"
+  roomId: "osaka-kyoto-2027-ytk",
+};
+
+const STORAGE_KEY = "osaka_kyoto_2027_state_v1";
+
+const DEFAULT_STATE = {
+  currentTraveler: "Yoyo",
+  hkdRate: 0.052,
+  taxRate: 10,
+  calcJpy: 0,
+  // votes[itemId] = { love: ["Yoyo", ...], like: ["Tiffany", ...] }
+  votes: {},
+  // taxChecklist[stepId] = true/false
+  taxChecklist: {},
+  // bookings[itemId] = "booked" | "pending"
+  bookings: {},
+};
+
+const SyncStore = {
+  state: structuredClone(DEFAULT_STATE),
+
+  load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        this.state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+      }
+    } catch (err) {
+      console.warn("localStorage load failed:", err);
+    }
+    this.pullFromCloud();
+  },
+
+  save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+    } catch (err) {
+      console.warn("localStorage save failed:", err);
+    }
+    this.pushToCloud();
+  },
+
+  async pullFromCloud() {
+    if (!CLOUD_SYNC_CONFIG.enabled || !CLOUD_SYNC_CONFIG.endpointUrl) return;
+    try {
+      const res = await fetch(`${CLOUD_SYNC_CONFIG.endpointUrl}?room=${encodeURIComponent(CLOUD_SYNC_CONFIG.roomId)}`);
+      if (!res.ok) return;
+      const remote = await res.json();
+      if (remote && typeof remote === "object") {
+        this.mergeRemoteState(remote);
+        renderAll();
+      }
+    } catch (err) {
+      console.warn("Cloud pull skipped:", err);
+    }
+  },
+
+  async pushToCloud() {
+    if (!CLOUD_SYNC_CONFIG.enabled || !CLOUD_SYNC_CONFIG.endpointUrl) return;
+    try {
+      await fetch(CLOUD_SYNC_CONFIG.endpointUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ room: CLOUD_SYNC_CONFIG.roomId, state: this.state }),
+      });
+    } catch (err) {
+      console.warn("Cloud push skipped:", err);
+    }
+  },
+
+  mergeRemoteState(remote) {
+    if (remote.votes) {
+      for (const [id, v] of Object.entries(remote.votes)) {
+        const cur = this.state.votes[id] || { love: [], like: [] };
+        this.state.votes[id] = {
+          love: Array.from(new Set([...(cur.love || []), ...(v.love || [])])),
+          like: Array.from(new Set([...(cur.like || []), ...(v.like || [])])),
+        };
+      }
+    }
+    if (remote.taxChecklist) {
+      this.state.taxChecklist = { ...this.state.taxChecklist, ...remote.taxChecklist };
+    }
+    if (remote.bookings) {
+      this.state.bookings = { ...this.state.bookings, ...remote.bookings };
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+  },
+};
+
+// --------------------------------------------------------------------------
+// Global App Runtime State
+// --------------------------------------------------------------------------
+let TRIP = null;
+let ITEM_MAP = {};
+let HOTEL_MAP = {};
+
+let uiState = {
+  activeTab: "tab-itinerary",
+  activeDay: 1,
+  mustGo: { city: "全部", status: "全部", q: "" },
+  mustEat: { city: "全部", status: "全部", q: "", sort: "default" },
+  mustBuy: { city: "全部", status: "全部", q: "", sort: "default" },
+  taxPlatform: "all",
+  map: { day: "all", cat: "全部" },
+  bookingTier: "全部",
+};
+
+let leafletMap = null;
+let leafletLayerGroup = null;
+let toastTimer = null;
+
+// --------------------------------------------------------------------------
+// Utilities
+// --------------------------------------------------------------------------
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function fmtJpy(n) {
+  return `¥${Math.round(Number(n) || 0).toLocaleString("en-US")}`;
+}
+
+function fmtHkd(jpy) {
+  const hkd = (Number(jpy) || 0) * (Number(SyncStore.state.hkdRate) || 0.052);
+  return `HK$${hkd.toFixed(hkd >= 100 ? 0 : 1)}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function openStaffModal(jpName, zhName) {
+  document.getElementById("staff-jp-text").textContent = jpName || zhName;
+  document.getElementById("staff-zh-sub").textContent = zhName || "";
+  document.getElementById("modal-staff").classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id)?.classList.remove("open");
+}
+
+function getVoteInfo(itemId) {
+  const v = SyncStore.state.votes[itemId] || { love: [], like: [] };
+  const me = SyncStore.state.currentTraveler;
+  return {
+    loveCount: v.love.length,
+    likeCount: v.like.length,
+    iLoved: v.love.includes(me),
+    iLiked: v.like.includes(me),
+    totalScore: v.love.length * 2 + v.like.length,
+  };
+}
+
+function toggleVote(itemId, kind) {
+  const me = SyncStore.state.currentTraveler;
+  if (!SyncStore.state.votes[itemId]) {
+    SyncStore.state.votes[itemId] = { love: [], like: [] };
+  }
+  const arr = SyncStore.state.votes[itemId][kind];
+  const idx = arr.indexOf(me);
+  if (idx >= 0) {
+    arr.splice(idx, 1);
+    showToast(`${me} 已取消投票`);
+  } else {
+    arr.push(me);
+    showToast(`${me} 已投票！`);
+  }
+  SyncStore.save();
+  renderCategoryViews();
+}
+
+function matchesCityFilter(itemCity, selected) {
+  if (selected === "全部") return true;
+  if (selected === "京都") return itemCity === "京都";
+  if (selected === "大阪") return itemCity === "大阪";
+  if (selected === "通用／跨城") return itemCity.includes("通用") || itemCity.includes("↔");
+  return itemCity === selected;
+}
+
+function matchesStatusFilter(item, selected) {
+  if (selected === "全部") return true;
+  if (selected === "已排行程") return item.scheduled_day !== null;
+  if (selected === "備案池") return item.in_backup_pool;
+  return true;
+}
+
+// --------------------------------------------------------------------------
+// 1. Render: 每日行程 (Itinerary)
+// --------------------------------------------------------------------------
+function renderDayStrip() {
+  const strip = document.getElementById("day-strip");
+  strip.innerHTML = TRIP.days
+    .map((d) => {
+      const isOsaka = d.city === "大阪";
+      const activeCls = d.day === uiState.activeDay ? "active" : "";
+      return `
+        <button type="button" class="day-pill ${isOsaka ? "is-osaka" : ""} ${activeCls}" data-select-day="${d.day}" role="tab" aria-selected="${d.day === uiState.activeDay}">
+          <span class="dp-num">Day ${d.day}</span>
+          <span class="dp-meta">${esc(d.date)} · ${esc(d.city)}</span>
+        </button>
+      `;
+    })
+    .join("");
+}
+
+function renderItinerary() {
+  renderDayStrip();
+  const dayObj = TRIP.days.find((d) => d.day === uiState.activeDay) || TRIP.days[0];
+  const hotel = HOTEL_MAP[dayObj.hotel_id];
+  const cityCls = dayObj.city === "京都" ? "kyoto" : "osaka";
+
+  let flightHtml = "";
+  if (dayObj.day === 1) {
+    const fl = TRIP.meta.flights.outbound;
+    flightHtml = `<div class="flight-strip">✈️ 去程航班：${esc(fl.route)} ｜ ${esc(fl.time)}（${esc(fl.note)}）</div>`;
+  } else if (dayObj.day === 9) {
+    const fl = TRIP.meta.flights.inbound;
+    flightHtml = `<div class="flight-strip">✈️ 回程航班：${esc(fl.route)} ｜ ${esc(fl.time)}（${esc(fl.note)}）</div>`;
+  }
+
+  const stopsHtml = dayObj.stops
+    .map((stop) => {
+      const item = ITEM_MAP[stop.item_id];
+      if (!item) return "";
+      const hasClosedWarn = item.closed_days.includes("⚠️") || item.closed_days.includes("休");
+      return `
+        <article class="stop-card cat-${esc(item.category)}">
+          <div class="stop-top">
+            <span class="time-badge num">🕒 ${esc(stop.time)} · 約 ${esc(stop.duration)}</span>
+            <div class="card-badges" style="margin:0;">
+              <span class="badge badge-cat-${esc(item.category)}">${esc(item.category)}</span>
+              <span class="badge badge-area">${esc(item.area)}</span>
+            </div>
+          </div>
+
+          <div class="transit-hint">🚃 ${esc(stop.transit)}</div>
+
+          <h3 class="place-name">${esc(item.name_zh_en)}</h3>
+          <p class="place-jp">${esc(item.name_jp)}</p>
+
+          ${stop.note ? `<p class="day-stop-note">✨ 本日重點：${esc(stop.note)}</p>` : ""}
+
+          <div class="info-grid">
+            <div class="info-line"><span>⏰</span><span>${esc(item.opening_hours)}</span></div>
+            <div class="info-line ${hasClosedWarn ? "warn" : ""}"><span>📅</span><span>公休：${esc(item.closed_days)}</span></div>
+            ${item.booking_tier === "must" || item.booking_tier === "recommended"
+              ? `<div class="info-line warn"><span>📌</span><span>預約：${esc(item.reservation_required)}</span></div>`
+              : ""}
+          </div>
+
+          <p class="place-highlights">${esc(item.highlights)}</p>
+
+          <div class="card-actions">
+            <a class="btn btn-maps" href="${esc(item.maps_url)}" target="_blank" rel="noopener">📍 開啟 Google Maps 導航</a>
+            <button type="button" class="btn btn-outline" data-show-jp="${esc(item.name_jp)}" data-show-zh="${esc(item.name_zh_en)}">🗣️ 給店員看</button>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  const container = document.getElementById("itinerary-content");
+  container.innerHTML = `
+    <div class="day-banner">
+      <div class="day-banner-top">
+        <span class="city-tag ${cityCls}">Day ${dayObj.day} · ${esc(dayObj.date)} · ${esc(dayObj.city)}</span>
+        <span class="section-count">共 ${dayObj.stops.length} 站</span>
+      </div>
+      <h2 class="day-title">${esc(dayObj.title)}</h2>
+      ${flightHtml}
+    </div>
+
+    <details class="memo-card" open>
+      <summary class="memo-summary">
+        <span>🏨 交通票券與住宿備忘卡（點此收合）</span>
+        <span class="memo-chevron">▼</span>
+      </summary>
+      <div class="memo-body">
+        ${hotel ? `
+          <div class="memo-row">
+            <span class="memo-row-icon">🏨</span>
+            <div>
+              <strong>${dayObj.day === 9 ? "當日退房住宿" : "今晚入住飯店"}：${esc(hotel.name_zh)}</strong><br />
+              <span>${esc(hotel.name_jp)} · ${esc(hotel.station)}</span><br />
+              <a class="memo-hotel-link" href="${esc(hotel.google_maps_url)}" target="_blank" rel="noopener">📍 開啟飯店 Google Maps 導航 ↗</a>
+            </div>
+          </div>
+        ` : ""}
+        <div class="memo-row">
+          <span class="memo-row-icon">🚆</span>
+          <div><strong>建議動線與交通：</strong>${esc(dayObj.transport_memo)}</div>
+        </div>
+        <div class="memo-row">
+          <span class="memo-row-icon">🎫</span>
+          <div><strong>票券與實用提醒：</strong>${esc(dayObj.ticket_tip)}</div>
+        </div>
+        ${dayObj.alert ? `<div class="alert-box">⚠️ ${esc(dayObj.alert)}</div>` : ""}
+      </div>
+    </details>
+
+    <div class="timeline">${stopsHtml}</div>
+
+    <div style="margin-top:12px; text-align:center;">
+      <button type="button" class="btn btn-outline" id="btn-jump-backup-city" data-jump-city="${esc(dayObj.city)}">
+        🔍 想換行程？點我看「${esc(dayObj.city)}」備案池美食清單
+      </button>
+    </div>
+  `;
+}
+
+// --------------------------------------------------------------------------
+// 2, 3, 4. Render: 必去🤩 / 必食🤤 / 必買😍 Voting Lists
+// --------------------------------------------------------------------------
+function renderFilterChips(containerId, options, activeVal, attrName) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = options
+    .map(
+      (opt) =>
+        `<button type="button" class="chip ${opt === activeVal ? "active" : ""}" data-${attrName}="${esc(opt)}">${esc(opt)}</button>`
+    )
+    .join("");
+}
+
+function renderVoteCard(item, loveLabel, likeLabel) {
+  const v = getVoteInfo(item.id);
+  const dayBadge = item.scheduled_day
+    ? `<span class="badge badge-day">Day ${item.scheduled_day} 已排入</span>`
+    : `<span class="badge badge-backup">備案池</span>`;
+
+  const priceHtml =
+    item.category === "必買" && item.ref_price_jpy > 0
+      ? `<div class="info-line"><span>💴</span><span class="price-tag num">參考價 ${fmtJpy(item.ref_price_jpy)}（約 ${fmtHkd(item.ref_price_jpy)}）</span></div>`
+      : "";
+
+  return `
+    <article class="place-card">
+      <div class="card-badges">
+        <span class="badge badge-cat-${esc(item.category)}">${esc(item.city)} · ${esc(item.area)}</span>
+        ${dayBadge}
+        ${item.booking_tier === "must" ? `<span class="badge badge-book">必預約</span>` : ""}
+      </div>
+      <h3 class="place-name">${esc(item.name_zh_en)}</h3>
+      <p class="place-jp">${esc(item.name_jp)}</p>
+      <div class="info-grid">
+        <div class="info-line"><span>🚃</span><span>${esc(item.nearest_station)}</span></div>
+        <div class="info-line"><span>⏰</span><span>${esc(item.opening_hours)}</span></div>
+        <div class="info-line ${item.closed_days.includes("⚠️") ? "warn" : ""}"><span>📅</span><span>公休：${esc(item.closed_days)}</span></div>
+        ${priceHtml}
+      </div>
+      <p class="place-highlights">${esc(item.highlights)}</p>
+      <div class="card-actions">
+        <button type="button" class="btn btn-vote ${v.iLoved ? "voted-love" : ""}" data-vote-id="${esc(item.id)}" data-vote-kind="love">
+          ${loveLabel} <span class="vote-cnt">${v.loveCount}</span>
+        </button>
+        <button type="button" class="btn btn-vote ${v.iLiked ? "voted-like" : ""}" data-vote-id="${esc(item.id)}" data-vote-kind="like">
+          ${likeLabel} <span class="vote-cnt">${v.likeCount}</span>
+        </button>
+        <a class="btn btn-maps" href="${esc(item.maps_url)}" target="_blank" rel="noopener">${item.category === "必買" ? "📍 地圖" : "📍 Google Maps"}</a>
+        ${item.category === "必買"
+          ? `<button type="button" class="btn btn-outline" style="padding:0 10px;" data-show-jp="${esc(item.name_jp)}" data-show-zh="${esc(item.name_zh_en)}" title="放大給店員看">🗣️</button>`
+          : ""}
+      </div>
+    </article>
+  `;
+}
+
+function renderCategoryList({ cat, stateObj, listId, countId, cityContainerId, statusContainerId, loveLabel, likeLabel, cityOptions, withSort }) {
+  renderFilterChips(cityContainerId, cityOptions, stateObj.city, `cat-city-${cat}`);
+  const statusOpts = withSort ? ["全部", "已排行程", "備案池", "🔥 人氣最高"] : ["全部", "已排行程", "備案池"];
+  const activeStatusChip = stateObj.sort === "popular" ? "🔥 人氣最高" : stateObj.status;
+  renderFilterChips(statusContainerId, statusOpts, activeStatusChip, `cat-status-${cat}`);
+
+  const q = stateObj.q.trim().toLowerCase();
+  let rows = TRIP.items.filter((it) => {
+    if (it.category !== cat) return false;
+    if (!matchesCityFilter(it.city, stateObj.city)) return false;
+    if (!matchesStatusFilter(it, stateObj.status)) return false;
+    if (q) {
+      const hay = `${it.name_zh_en} ${it.name_jp} ${it.area} ${it.nearest_station} ${it.highlights}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (stateObj.sort === "popular") {
+    rows = [...rows].sort((a, b) => getVoteInfo(b.id).totalScore - getVoteInfo(a.id).totalScore);
+  }
+
+  document.getElementById(countId).textContent = `顯示 ${rows.length} 筆`;
+  const listEl = document.getElementById(listId);
+  listEl.innerHTML = rows.length
+    ? rows.map((it) => renderVoteCard(it, loveLabel, likeLabel)).join("")
+    : `<div class="empty-state">目前篩選條件下沒有符合的項目，試試切換地區或清空關鍵字！</div>`;
+}
+
+function renderCategoryViews() {
+  renderCategoryList({
+    cat: "必去",
+    stateObj: uiState.mustGo,
+    listId: "list-must-go",
+    countId: "count-must-go",
+    cityContainerId: "filter-must-go-city",
+    statusContainerId: "filter-must-go-status",
+    loveLabel: "必去 ❤️",
+    likeLabel: "可去 👍",
+    cityOptions: ["全部", "京都", "大阪", "通用／跨城"],
+    withSort: false,
+  });
+
+  renderCategoryList({
+    cat: "必食",
+    stateObj: uiState.mustEat,
+    listId: "list-must-eat",
+    countId: "count-must-eat",
+    cityContainerId: "filter-must-eat-city",
+    statusContainerId: "filter-must-eat-status",
+    loveLabel: "必去 ❤️",
+    likeLabel: "可食 👍",
+    cityOptions: ["全部", "京都", "大阪", "通用／跨城"],
+    withSort: true,
+  });
+
+  renderCategoryList({
+    cat: "必買",
+    stateObj: uiState.mustBuy,
+    listId: "list-must-buy",
+    countId: "count-must-buy",
+    cityContainerId: "filter-must-buy-city",
+    statusContainerId: "filter-must-buy-status",
+    loveLabel: "必買 ❤️",
+    likeLabel: "可買 👍",
+    cityOptions: ["全部", "京都", "大阪", "通用／跨城"],
+    withSort: true,
+  });
+}
+
+// --------------------------------------------------------------------------
+// 5. Render: 購物與退稅 (Calculator, 2027 Guide, Buyer Shopping List)
+// --------------------------------------------------------------------------
+function updateTaxCalculator() {
+  const jpy = Math.max(0, Number(SyncStore.state.calcJpy) || 0);
+  const rate = Math.max(0.001, Number(SyncStore.state.hkdRate) || 0.052);
+  const taxRate = Number(SyncStore.state.taxRate) === 8 ? 8 : 10;
+
+  // Threshold: ¥5,000 tax-excluded => ¥5,500 (10%) or ¥5,400 (8%) tax-included
+  const thresholdIncl = taxRate === 10 ? 5500 : 5400;
+  const hkd = jpy * rate;
+
+  const jpyInput = document.getElementById("input-jpy");
+  if (document.activeElement !== jpyInput) {
+    jpyInput.value = jpy ? String(jpy) : "";
+  }
+  document.getElementById("input-hkd-rate").value = rate;
+  document.getElementById("output-hkd").textContent = `HK$${hkd.toFixed(hkd >= 100 ? 0 : 1)}`;
+
+  document.querySelectorAll(".tax-toggle").forEach((btn) => {
+    btn.classList.toggle("active", Number(btn.dataset.taxRate) === taxRate);
+  });
+
+  const pct = Math.min(100, Math.round((jpy / thresholdIncl) * 100));
+  const bar = document.getElementById("tax-progress-bar");
+  bar.style.width = `${pct}%`;
+
+  const statusEl = document.getElementById("tax-status");
+  if (jpy === 0) {
+    bar.classList.remove("reached");
+    statusEl.classList.remove("reached");
+    statusEl.innerHTML = `同店同日含稅滿 <strong>${fmtJpy(thresholdIncl)}</strong>（未稅 ¥5,000）即達 2027 退稅門檻！`;
+  } else if (jpy < thresholdIncl) {
+    const diff = thresholdIncl - jpy;
+    const diffExcl = Math.max(0, Math.ceil(5000 - jpy / (1 + taxRate / 100)));
+    bar.classList.remove("reached");
+    statusEl.classList.remove("reached");
+    statusEl.innerHTML = `還差含稅 <strong>${fmtJpy(diff)}</strong>（約 ${fmtHkd(diff)}｜未稅差約 ${fmtJpy(diffExcl)}）即可達退稅門檻！`;
+  } else {
+    const estRefund = Math.floor(jpy - jpy / (1 + taxRate / 100));
+    bar.classList.add("reached");
+    statusEl.classList.add("reached");
+    statusEl.innerHTML = `✅ 已達日本退稅門檻！結帳先付含稅 ${fmtJpy(jpy)}，機場核驗後預估可退稅約 <strong>${fmtJpy(estRefund)}</strong>（約 ${fmtHkd(estRefund)}）`;
+  }
+}
+
+function renderTaxFreeGuide() {
+  const g = TRIP.tax_free_guide_2027;
+  const el = document.getElementById("tax-guide-body");
+  if (!g || !el) return;
+
+  const platformTabs = [
+    { id: "all", label: "全部平台" },
+    { id: "vjw", label: "VJW 官方" },
+    { id: "globalblue", label: "Global Blue" },
+    { id: "jtaxrefund", label: "J-TaxRefund" },
+    { id: "pievat", label: "PIE VAT" },
+    { id: "jprefund", label: "JPrefund" },
+    { id: "others_kix", label: "其他＆KIX免稅" },
+  ];
+
+  const visiblePlatforms =
+    uiState.taxPlatform === "all"
+      ? g.platforms
+      : g.platforms.filter((p) => p.id === uiState.taxPlatform);
+
+  const checklistDone = g.checklist.filter((c) => SyncStore.state.taxChecklist[c.id]).length;
+
+  el.innerHTML = `
+    <!-- Section 1: Core 2027 Reform Rules -->
+    <div class="guide-section-card">
+      <h3 class="guide-section-title">
+        <span>📘 一、2027 日本退稅新制核心規則</span>
+        <span class="badge badge-book">先付後退</span>
+      </h3>
+      <div class="alert-box" style="margin:0 0 10px;">
+        <strong>🚨 ${esc(g.effective_date)}</strong><br />
+        ${esc(g.headline)}
+      </div>
+      <ul class="guide-list">
+        ${g.key_changes
+          .map(
+            (c) =>
+              `<li><strong>${esc(c.label)}：</strong>${esc(c.detail).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</li>`
+          )
+          .join("")}
+      </ul>
+    </div>
+
+    <!-- Section 2: Quick Comparison Table -->
+    <div class="guide-section-card">
+      <h3 class="guide-section-title">
+        <span>📊 二、五大退稅系統一眼速查表</span>
+        <span class="section-count">左右滑動 ⇄</span>
+      </h3>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>平台／系統</th>
+              <th>需要裝 App？</th>
+              <th>關西機場領現</th>
+              <th>常見大阪／京都店家</th>
+              <th>最大避雷重點</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Visit Japan Web</strong></td>
+              <td>免 App（網頁）</td>
+              <td>不發款（核驗用）</td>
+              <td>全日本通用對帳＋KIX 線上海關</td>
+              <td>入境後須掃上陸許可開通；僅核驗不發錢</td>
+            </tr>
+            <tr>
+              <td><strong>Global Blue</strong></td>
+              <td>建議裝 Shop Tax Free App</td>
+              <td>✅ KIX Cash Japan</td>
+              <td>大丸、阪急、高島屋、伊勢丹、Yodobashi</td>
+              <td>避開 Visa/MC 差匯 DCC，優先綁 JCB 或領現</td>
+            </tr>
+            <tr>
+              <td><strong>J-TaxRefund</strong></td>
+              <td>無 App（純網頁）</td>
+              <td>✅ KIX（免登錄）</td>
+              <td>唐吉訶德、松本清、大國、MUJI、UNIQLO</td>
+              <td>綁卡需收 0 元簡訊 OTP；避綁 Visa 小額扣費</td>
+            </tr>
+            <tr>
+              <td><strong>PIE VAT</strong></td>
+              <td>⚠️ 強制裝 App</td>
+              <td>❌ 不可領現</td>
+              <td>三井 Outlet 門真、LaLaport、Montbell</td>
+              <td>須店內現場用 App；離境後要手動按「提領」</td>
+            </tr>
+            <tr>
+              <td><strong>JPrefund</strong></td>
+              <td>無 App（純網頁）</td>
+              <td>✅ KIX（須先確認）</td>
+              <td>3COINS、阿卡將、COSMOS 藥妝</td>
+              <td>需人臉自拍 eKYC；領現也要先上網站確認</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section 3: Per-App Detailed Guides -->
+    <div class="section-head" style="margin-top:6px;">
+      <h2>📱 三、各退稅 App ＆ 平台詳細攻略</h2>
+      <span class="section-count">${visiblePlatforms.length} 項</span>
+    </div>
+    <div class="chip-row" style="margin-bottom:10px;">
+      ${platformTabs
+        .map(
+          (pt) =>
+            `<button type="button" class="chip ${uiState.taxPlatform === pt.id ? "active" : ""}" data-tax-platform="${pt.id}">${esc(pt.label)}</button>`
+        )
+        .join("")}
+    </div>
+
+    ${visiblePlatforms
+      .map(
+        (p) => `
+      <article class="platform-card">
+        <div class="platform-head">
+          <div class="card-badges" style="margin:0;">
+            <span class="badge badge-day">${esc(p.type_badge)}</span>
+            <span class="badge ${p.cash_support.includes("❌") ? "badge-book" : "badge-cat-必去"}">${esc(p.cash_support)}</span>
+          </div>
+          <h3 class="platform-name">${esc(p.name)}</h3>
+        </div>
+        <div class="platform-meta-grid">
+          <div><strong>🏪 對應大阪／京都店家：</strong>${esc(p.stores)}</div>
+          <div><strong>📲 使用方式：</strong>${esc(p.need_app)}</div>
+          <div><strong>💸 手續費：</strong>${esc(p.fee)}</div>
+          <div><strong>⏱️ 入帳速度：</strong>${esc(p.speed)}</div>
+        </div>
+        <ol class="step-ol">
+          ${p.steps
+            .map((st) => `<li>${esc(st).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</li>`)
+            .join("")}
+        </ol>
+        <div class="alert-box" style="margin-top:0;">${esc(p.pitfall)}</div>
+      </article>
+    `
+      )
+      .join("")}
+
+    <!-- Section 4: KIX Day 9 Departure 4-Step Flow -->
+    <div class="guide-section-card">
+      <h3 class="guide-section-title">
+        <span>✈️ 四、Day 9 關西機場（KIX）退稅 4 步驟</span>
+        <span class="badge badge-area">17:20 起飛</span>
+      </h3>
+      ${g.kix_steps
+        .map(
+          (s) => `
+          <div class="guide-step">
+            <span class="step-num">${esc(s.step)}</span>
+            <div>
+              <strong>${esc(s.title)}</strong>
+              <div style="margin-top:3px; color:var(--ink-secondary); white-space:pre-line;">${esc(s.desc).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</div>
+              ${s.step === "2"
+                ? `<button type="button" class="wifi-pill" id="btn-copy-wifi">📶 點此複製海關專用 Wi-Fi 密碼：jcustoms</button>`
+                : ""}
+            </div>
+          </div>`
+        )
+        .join("")}
+    </div>
+
+    <!-- Section 5: Interactive Tax-Free Prep Checklist -->
+    <div class="guide-section-card">
+      <h3 class="guide-section-title">
+        <span>✅ 五、退稅行前 ＆ 機場防呆 Checklist</span>
+        <span class="section-count num">已完成 ${checklistDone}/${g.checklist.length}</span>
+      </h3>
+      <div class="checklist-list">
+        ${g.checklist
+          .map((item) => {
+            const checked = !!SyncStore.state.taxChecklist[item.id];
+            return `
+              <label class="checklist-item ${checked ? "done" : ""}">
+                <input type="checkbox" ${checked ? "checked" : ""} data-toggle-tax-check="${esc(item.id)}" />
+                <span>${esc(item.text)}</span>
+              </label>
+            `;
+          })
+          .join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderTaxTab() {
+  updateTaxCalculator();
+  renderTaxFreeGuide();
+}
+
+// --------------------------------------------------------------------------
+// 6. Render: 地圖與預約 (Leaflet Map + Booking Status List)
+// --------------------------------------------------------------------------
+function initOrUpdateMap() {
+  const dayOpts = [
+    { val: "all", label: "全部地點" },
+    ...TRIP.days.map((d) => ({ val: String(d.day), label: `Day ${d.day}` })),
+    { val: "backup", label: "備案池" },
+  ];
+  document.getElementById("filter-map-day").innerHTML = dayOpts
+    .map(
+      (o) =>
+        `<button type="button" class="chip ${uiState.map.day === o.val ? "active" : ""}" data-map-day="${o.val}">${o.label}</button>`
+    )
+    .join("");
+
+  renderFilterChips("filter-map-cat", ["全部", "必去", "必食", "必買"], uiState.map.cat, "map-cat");
+
+  if (!window.L) return;
+  if (!leafletMap) {
+    leafletMap = L.map("trip-map", { zoomControl: true }).setView([34.82, 135.63], 10);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap",
+      maxZoom: 18,
+    }).addTo(leafletMap);
+    leafletLayerGroup = L.layerGroup().addTo(leafletMap);
+  }
+
+  leafletLayerGroup.clearLayers();
+  const bounds = [];
+
+  // Filter items with coordinates
+  const visibleItems = TRIP.items.filter((it) => {
+    if (it.lat == null || it.lng == null) return false;
+    if (uiState.map.cat !== "全部" && it.category !== uiState.map.cat) return false;
+    if (uiState.map.day === "backup") return it.in_backup_pool;
+    if (uiState.map.day !== "all") return it.scheduled_day === Number(uiState.map.day);
+    return true;
+  });
+
+  // Add Hotels
+  const activeHotels =
+    uiState.map.day !== "all" && uiState.map.day !== "backup"
+      ? TRIP.meta.hotels.filter((h) => h.days.includes(Number(uiState.map.day)) || (Number(uiState.map.day) === 9 && h.id === "HOTEL-3"))
+      : TRIP.meta.hotels;
+
+  activeHotels.forEach((h) => {
+    const icon = L.divIcon({
+      className: "",
+      html: `<div class="custom-pin" style="width:28px;height:28px;background:#2F5577;font-size:13px;">🏨</div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+    });
+    const m = L.marker([h.lat, h.lng], { icon }).bindPopup(
+      `<strong>🏨 ${esc(h.name_zh)}</strong><br/><small>${esc(h.nights_label)}</small><br/><a href="${esc(h.google_maps_url)}" target="_blank" rel="noopener">開啟 Google Maps ↗</a>`
+    );
+    leafletLayerGroup.addLayer(m);
+    bounds.push([h.lat, h.lng]);
+  });
+
+  // Add Place Markers
+  const catColors = { 必去: "#3A6B50", 必食: "#C6513A", 必買: "#B28228" };
+  const routeLatLngs = [];
+
+  // If viewing a specific day, order by stops order for route polyline
+  let orderedItems = visibleItems;
+  if (uiState.map.day !== "all" && uiState.map.day !== "backup") {
+    const dayObj = TRIP.days.find((d) => d.day === Number(uiState.map.day));
+    if (dayObj) {
+      const idxMap = Object.fromEntries(dayObj.stops.map((s, i) => [s.item_id, i]));
+      orderedItems = [...visibleItems].sort((a, b) => (idxMap[a.id] ?? 99) - (idxMap[b.id] ?? 99));
+    }
+  }
+
+  orderedItems.forEach((it, i) => {
+    const color = catColors[it.category] || "#3A6B50";
+    const label = uiState.map.day !== "all" && uiState.map.day !== "backup" ? String(i + 1) : it.category[1];
+    const icon = L.divIcon({
+      className: "",
+      html: `<div class="custom-pin" style="width:24px;height:24px;background:${color};">${esc(label)}</div>`,
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+    });
+    const popup = `
+      <strong>${esc(it.name_zh_en)}</strong><br/>
+      <small>${esc(it.name_jp)}</small><br/>
+      <small>${it.scheduled_day ? `Day ${it.scheduled_day} ${esc(it.scheduled_time || "")}` : "備案池"} · ${esc(it.area)}</small><br/>
+      <a href="${esc(it.maps_url)}" target="_blank" rel="noopener">📍 Google Maps 導航 ↗</a>
+    `;
+    const marker = L.marker([it.lat, it.lng], { icon }).bindPopup(popup);
+    leafletLayerGroup.addLayer(marker);
+    bounds.push([it.lat, it.lng]);
+    if (uiState.map.day !== "all" && uiState.map.day !== "backup") {
+      routeLatLngs.push([it.lat, it.lng]);
+    }
+  });
+
+  if (routeLatLngs.length >= 2) {
+    L.polyline(routeLatLngs, { color: "#2F5577", weight: 2.5, dashArray: "6, 6", opacity: 0.7 }).addTo(leafletLayerGroup);
+  }
+
+  document.getElementById("count-map-pins").textContent = `${visibleItems.length} 個點位`;
+
+  setTimeout(() => {
+    leafletMap.invalidateSize();
+    if (bounds.length) {
+      leafletMap.fitBounds(bounds, { padding: [28, 28], maxZoom: 15 });
+    }
+  }, 60);
+}
+
+function renderBookings() {
+  const tiers = ["全部", "必預約", "建議預約", "現場抽券"];
+  renderFilterChips("filter-booking-tier", tiers, uiState.bookingTier, "booking-tier");
+
+  const tierMap = { 必預約: "must", 建議預約: "recommended", 現場抽券: "queue" };
+  const allBooking = TRIP.items.filter((it) => it.booking_tier !== "none");
+
+  const filtered = allBooking.filter((it) => {
+    if (uiState.bookingTier === "全部") return true;
+    return it.booking_tier === tierMap[uiState.bookingTier];
+  });
+
+  // Sort: must -> recommended -> queue, then scheduled_day
+  const orderRank = { must: 0, recommended: 1, queue: 2 };
+  filtered.sort((a, b) => {
+    const r = orderRank[a.booking_tier] - orderRank[b.booking_tier];
+    if (r !== 0) return r;
+    return (a.scheduled_day ?? 99) - (b.scheduled_day ?? 99);
+  });
+
+  const bookedCount = allBooking.filter((x) => SyncStore.state.bookings[x.id] === "booked").length;
+  document.getElementById("count-bookings").textContent = `已訂位 ${bookedCount}/${allBooking.length}`;
+
+  const tierLabels = {
+    must: `<span class="badge badge-book">必須提前預約／購票</span>`,
+    recommended: `<span class="badge badge-cat-必買">強烈建議預約</span>`,
+    queue: `<span class="badge badge-area">現場排隊／抽整理券</span>`,
+  };
+
+  document.getElementById("list-bookings").innerHTML = filtered
+    .map((it) => {
+      const isBooked = SyncStore.state.bookings[it.id] === "booked";
+      return `
+        <article class="booking-card ${isBooked ? "is-booked" : ""}">
+          <div class="booking-top">
+            <div>
+              <div class="card-badges">
+                ${tierLabels[it.booking_tier]}
+                ${it.scheduled_day ? `<span class="badge badge-day">Day ${it.scheduled_day}</span>` : `<span class="badge badge-backup">備案池</span>`}
+              </div>
+              <h3 class="place-name">${esc(it.name_zh_en)}</h3>
+              <p class="place-jp" style="margin-bottom:4px;">${esc(it.name_jp)}</p>
+            </div>
+            <button type="button" class="status-toggle-btn ${isBooked ? "booked" : ""}" data-toggle-booking="${esc(it.id)}">
+              ${isBooked ? "已訂位 ✓" : "待預約"}
+            </button>
+          </div>
+          <div class="info-grid">
+            ${it.booking_window ? `<div class="info-line warn"><span>🔔</span><span><strong>開放／預約提醒：</strong>${esc(it.booking_window)}</span></div>` : ""}
+            <div class="info-line"><span>⏰</span><span>${esc(it.opening_hours)} ｜ 公休：${esc(it.closed_days)}</span></div>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-outline" style="flex:1;" href="${esc(it.maps_url)}" target="_blank" rel="noopener">📍 查看地點 Google Maps</a>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+// --------------------------------------------------------------------------
+// Navigation & Global Event Delegation
+// --------------------------------------------------------------------------
+function switchTab(tabId) {
+  uiState.activeTab = tabId;
+  document.querySelectorAll(".tab-view").forEach((el) => el.classList.toggle("active", el.id === tabId));
+  document.querySelectorAll(".nav-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabId));
+  window.scrollTo({ top: 0, behavior: "instant" });
+  if (tabId === "tab-map") {
+    initOrUpdateMap();
+    renderBookings();
+  }
+}
+
+function renderAll() {
+  document.getElementById("current-traveler-label").textContent = SyncStore.state.currentTraveler;
+  renderItinerary();
+  renderCategoryViews();
+  renderTaxTab();
+  renderBookings();
+  if (uiState.activeTab === "tab-map") initOrUpdateMap();
+}
+
+function bindEvents() {
+  // Bottom Nav
+  document.querySelector(".bottom-nav").addEventListener("click", (e) => {
+    const btn = e.target.closest(".nav-btn");
+    if (btn) switchTab(btn.dataset.tab);
+  });
+
+  // Switch active traveler (Yoyo -> Tiffany -> Kelly)
+  document.getElementById("btn-switch-traveler").addEventListener("click", () => {
+    const list = TRIP.meta.travelers;
+    const idx = (list.indexOf(SyncStore.state.currentTraveler) + 1) % list.length;
+    SyncStore.state.currentTraveler = list[idx];
+    SyncStore.save();
+    document.getElementById("current-traveler-label").textContent = SyncStore.state.currentTraveler;
+    renderCategoryViews();
+    showToast(`已切換目前操作旅伴為：${SyncStore.state.currentTraveler}`);
+  });
+
+  // Sync modal
+  document.getElementById("btn-open-sync").addEventListener("click", () => {
+    document.getElementById("modal-sync").classList.add("open");
+  });
+
+  document.getElementById("btn-export-state").addEventListener("click", async () => {
+    const code = JSON.stringify(SyncStore.state);
+    try {
+      await navigator.clipboard.writeText(code);
+      showToast("已複製進度代碼！直接貼到 WhatsApp 傳給旅伴");
+    } catch {
+      document.getElementById("sync-import-input").value = code;
+      showToast("已將進度代碼填入下方框，請手動全選複製");
+    }
+  });
+
+  document.getElementById("btn-import-state").addEventListener("click", () => {
+    const raw = document.getElementById("sync-import-input").value.trim();
+    if (!raw) return showToast("請先貼上進度代碼");
+    try {
+      const parsed = JSON.parse(raw);
+      SyncStore.mergeRemoteState(parsed);
+      renderAll();
+      closeModal("modal-sync");
+      showToast("已成功合併旅伴的投票與訂位進度！");
+    } catch {
+      showToast("進度代碼格式不正確，請確認完整複製");
+    }
+  });
+
+  // Copy JP text in Staff Modal
+  document.getElementById("btn-copy-jp").addEventListener("click", async () => {
+    const txt = document.getElementById("staff-jp-text").textContent;
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast("已複製日文原名！");
+    } catch {
+      showToast("請長按上方文字複製");
+    }
+  });
+
+  // Search inputs
+  document.getElementById("search-must-go").addEventListener("input", (e) => {
+    uiState.mustGo.q = e.target.value;
+    renderCategoryViews();
+  });
+  document.getElementById("search-must-eat").addEventListener("input", (e) => {
+    uiState.mustEat.q = e.target.value;
+    renderCategoryViews();
+  });
+  document.getElementById("search-must-buy").addEventListener("input", (e) => {
+    uiState.mustBuy.q = e.target.value;
+    renderCategoryViews();
+  });
+
+  // Calculator inputs
+  document.getElementById("input-jpy").addEventListener("input", (e) => {
+    SyncStore.state.calcJpy = Number(e.target.value) || 0;
+    SyncStore.save();
+    updateTaxCalculator();
+  });
+  document.getElementById("input-hkd-rate").addEventListener("input", (e) => {
+    const v = Number(e.target.value);
+    if (v > 0) {
+      SyncStore.state.hkdRate = v;
+      SyncStore.save();
+      updateTaxCalculator();
+      renderCategoryViews();
+    }
+  });
+  document.getElementById("btn-clear-jpy").addEventListener("click", () => {
+    SyncStore.state.calcJpy = 0;
+    SyncStore.save();
+    updateTaxCalculator();
+  });
+
+  // Global delegated click handler
+  document.addEventListener("click", async (e) => {
+    const t = e.target;
+
+    // Close modals
+    const closeBtn = t.closest("[data-close-modal]");
+    if (closeBtn) return closeModal(closeBtn.dataset.closeModal);
+    if (t.classList.contains("modal-backdrop")) return t.classList.remove("open");
+
+    // Day selector
+    const dayBtn = t.closest("[data-select-day]");
+    if (dayBtn) {
+      uiState.activeDay = Number(dayBtn.dataset.selectDay);
+      renderItinerary();
+      return;
+    }
+
+    // Jump to backup pool for city
+    const jumpBtn = t.closest("#btn-jump-backup-city");
+    if (jumpBtn) {
+      uiState.mustEat.city = jumpBtn.dataset.jumpCity;
+      uiState.mustEat.status = "備案池";
+      uiState.mustEat.sort = "default";
+      renderCategoryViews();
+      switchTab("tab-must-eat");
+      showToast(`已切換至「${jumpBtn.dataset.jumpCity}」備案美食池`);
+      return;
+    }
+
+    // Show-to-staff modal
+    const staffBtn = t.closest("[data-show-jp]");
+    if (staffBtn) {
+      openStaffModal(staffBtn.dataset.showJp, staffBtn.dataset.showZh);
+      return;
+    }
+
+    // Vote buttons
+    const voteBtn = t.closest("[data-vote-id]");
+    if (voteBtn) {
+      toggleVote(voteBtn.dataset.voteId, voteBtn.dataset.voteKind);
+      return;
+    }
+
+    // Quick add JPY
+    const addJpyBtn = t.closest("[data-add-jpy]");
+    if (addJpyBtn) {
+      SyncStore.state.calcJpy = (Number(SyncStore.state.calcJpy) || 0) + Number(addJpyBtn.dataset.addJpy);
+      SyncStore.save();
+      updateTaxCalculator();
+      return;
+    }
+
+    // Tax rate toggle (10% vs 8%)
+    const taxBtn = t.closest("[data-tax-rate]");
+    if (taxBtn) {
+      SyncStore.state.taxRate = Number(taxBtn.dataset.taxRate);
+      SyncStore.save();
+      updateTaxCalculator();
+      return;
+    }
+
+    // Tax platform filter chips
+    const platBtn = t.closest("[data-tax-platform]");
+    if (platBtn) {
+      uiState.taxPlatform = platBtn.dataset.taxPlatform;
+      renderTaxFreeGuide();
+      return;
+    }
+
+    // Copy KIX Customs Wi-Fi password
+    if (t.closest("#btn-copy-wifi")) {
+      try {
+        await navigator.clipboard.writeText("jcustoms");
+        showToast("已複製海關專用 Wi-Fi 密碼：jcustoms");
+      } catch {
+        showToast("SSID: Customs_WiFi_For_TaxRefund / 密碼: jcustoms");
+      }
+      return;
+    }
+
+    // Category City & Status filter chips
+    for (const [cat, key] of [["必去", "mustGo"], ["必食", "mustEat"], ["必買", "mustBuy"]]) {
+      const cBtn = t.closest(`[data-cat-city-${cat}]`);
+      if (cBtn) {
+        uiState[key].city = cBtn.getAttribute(`data-cat-city-${cat}`);
+        renderCategoryViews();
+        return;
+      }
+      const sBtn = t.closest(`[data-cat-status-${cat}]`);
+      if (sBtn) {
+        const val = sBtn.getAttribute(`data-cat-status-${cat}`);
+        if (val === "🔥 人氣最高") {
+          uiState[key].sort = uiState[key].sort === "popular" ? "default" : "popular";
+          uiState[key].status = "全部";
+        } else {
+          uiState[key].sort = "default";
+          uiState[key].status = val;
+        }
+        renderCategoryViews();
+        return;
+      }
+    }
+
+    // Map filters
+    const mDay = t.closest("[data-map-day]");
+    if (mDay) {
+      uiState.map.day = mDay.dataset.mapDay;
+      initOrUpdateMap();
+      return;
+    }
+    const mCat = t.closest("[data-map-cat]");
+    if (mCat) {
+      uiState.map.cat = mCat.dataset.mapCat;
+      initOrUpdateMap();
+      return;
+    }
+
+    // Booking tier filter & status toggle
+    const bTier = t.closest("[data-booking-tier]");
+    if (bTier) {
+      uiState.bookingTier = bTier.dataset.bookingTier;
+      renderBookings();
+      return;
+    }
+    const bToggle = t.closest("[data-toggle-booking]");
+    if (bToggle) {
+      const id = bToggle.dataset.toggleBooking;
+      const next = SyncStore.state.bookings[id] === "booked" ? "pending" : "booked";
+      SyncStore.state.bookings[id] = next;
+      SyncStore.save();
+      renderBookings();
+      showToast(next === "booked" ? "已標記為「已訂位 ✓」" : "已改回「待預約」");
+      return;
+    }
+  });
+
+  // Tax-free prep checklist checkbox change
+  document.addEventListener("change", (e) => {
+    const chk = e.target.closest("[data-toggle-tax-check]");
+    if (chk) {
+      const id = chk.dataset.toggleTaxCheck;
+      SyncStore.state.taxChecklist[id] = chk.checked;
+      SyncStore.save();
+      renderTaxFreeGuide();
+      showToast(chk.checked ? "已完成退稅準備步驟 ✓" : "已取消勾選");
+    }
+  });
+}
+
+// --------------------------------------------------------------------------
+// Bootstrap Application
+// --------------------------------------------------------------------------
+async function boot() {
+  SyncStore.load();
+
+  try {
+    if (window.__EMBEDDED_TRIP_DATA__) {
+      TRIP = window.__EMBEDDED_TRIP_DATA__;
+    } else {
+      const res = await fetch("./trip_data.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      TRIP = await res.json();
+    }
+  } catch (err) {
+    document.getElementById("itinerary-content").innerHTML = `
+      <div class="alert-box">
+        無法讀取 <code>./trip_data.json</code>（${esc(err.message)}）。<br/>
+        請確認已透過本地伺服器（如 <code>python3 -m http.server 8080</code>）開啟 <code>web_app/</code> 資料夾。
+      </div>
+    `;
+    return;
+  }
+
+  ITEM_MAP = Object.fromEntries(TRIP.items.map((it) => [it.id, it]));
+  HOTEL_MAP = Object.fromEntries(TRIP.meta.hotels.map((h) => [h.id, h]));
+
+  document.getElementById("app-title").textContent = TRIP.meta.title;
+  document.getElementById("app-subtitle").textContent = TRIP.meta.subtitle;
+
+  bindEvents();
+  renderAll();
+}
+
+boot();

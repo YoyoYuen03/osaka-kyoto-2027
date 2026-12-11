@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>2027 大阪・京都 9天自由行｜Yoyo · Tiffany · Kelly 互動旅遊手帳</title>
+  <meta name="description" content="2027年1月16日至24日大阪・京都9天自由行三人共用手機版旅遊網頁：每日順路行程、必去必食必買投票、2027退稅新制計算機與地圖預約清單。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⛩️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Top Header -->
+    <header class="app-header">
+      <div class="brand-block">
+        <h1 id="app-title">大阪・京都 9天自由行</h1>
+        <p class="brand-sub" id="app-subtitle">2027.01.16 – 01.24 · Yoyo · Tiffany · Kelly</p>
+      </div>
+      <div class="header-actions">
+        <button id="btn-switch-traveler" class="traveler-btn" type="button" title="切換目前操作旅伴">
+          <span class="traveler-dot"></span>
+          <span id="current-traveler-label">Yoyo</span>
+        </button>
+        <button id="btn-open-sync" class="icon-btn" type="button" aria-label="同步與備份" title="資料同步與備份">☁️</button>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="main-content">
+      <!-- 1. 每日行程 -->
+      <section id="tab-itinerary" class="tab-view active" aria-label="每日行程">
+        <div id="day-strip" class="day-strip" role="tablist" aria-label="選擇天數"></div>
+        <div id="itinerary-content"></div>
+      </section>
+
+      <!-- 2. 必去 🤩 -->
+      <section id="tab-must-go" class="tab-view" aria-label="必去清單">
+        <div class="section-head">
+          <h2>必去景點清單 🤩</h2>
+          <span id="count-must-go" class="section-count"></span>
+        </div>
+        <div class="filter-bar">
+          <input id="search-must-go" class="search-input" type="search" placeholder="搜尋景點名稱、車站或關鍵字…" />
+          <div id="filter-must-go-city" class="chip-row"></div>
+          <div id="filter-must-go-status" class="chip-row"></div>
+        </div>
+        <div id="list-must-go"></div>
+      </section>
+
+      <!-- 3. 必食 🤤 -->
+      <section id="tab-must-eat" class="tab-view" aria-label="必食清單">
+        <div class="section-head">
+          <h2>必食美食清單 🤤</h2>
+          <span id="count-must-eat" class="section-count"></span>
+        </div>
+        <div class="filter-bar">
+          <input id="search-must-eat" class="search-input" type="search" placeholder="搜尋餐廳、抹茶、燒肉、拉麵…" />
+          <div id="filter-must-eat-city" class="chip-row"></div>
+          <div id="filter-must-eat-status" class="chip-row"></div>
+        </div>
+        <div id="list-must-eat"></div>
+      </section>
+
+      <!-- 4. 必買 😍 -->
+      <section id="tab-must-buy" class="tab-view" aria-label="必買清單">
+        <div class="section-head">
+          <h2>必買購物清單 😍</h2>
+          <span id="count-must-buy" class="section-count"></span>
+        </div>
+        <div class="filter-bar">
+          <input id="search-must-buy" class="search-input" type="search" placeholder="搜尋伴手禮、抹茶粉、香水、雜貨…" />
+          <div id="filter-must-buy-city" class="chip-row"></div>
+          <div id="filter-must-buy-status" class="chip-row"></div>
+        </div>
+        <div id="list-must-buy"></div>
+      </section>
+
+      <!-- 5. 退稅計算機 ＆ 2027 退稅新制攻略 -->
+      <section id="tab-shopping" class="tab-view" aria-label="2027 日本退稅攻略與計算機">
+        <div class="section-head">
+          <h2>2027 退稅計算機 ＆ 新制攻略</h2>
+          <span class="section-count">2026/11 新制完全適用</span>
+        </div>
+
+        <!-- Currency & Tax-Free Calculator -->
+        <div class="calc-card">
+          <div class="calc-head">
+            <h3>💴 匯率 ＆ 退稅湊單機</h3>
+            <label class="rate-box" for="input-hkd-rate">
+              匯率
+              <input id="input-hkd-rate" class="rate-input num" type="number" step="0.001" min="0.01" value="0.052" />
+            </label>
+          </div>
+          <div class="calc-inputs">
+            <div class="currency-field">
+              <label for="input-jpy">消費金額（含稅 JPY ¥）</label>
+              <input id="input-jpy" type="number" inputmode="numeric" min="0" placeholder="0" />
+            </div>
+            <span aria-hidden="true" style="color: var(--ink-muted); font-weight: 700;">≈</span>
+            <div class="currency-field">
+              <label>折合港幣（HKD）</label>
+              <div id="output-hkd" class="hkd-output">HK$0.0</div>
+            </div>
+          </div>
+          <div class="quick-add-row">
+            <button type="button" class="quick-chip" data-add-jpy="500">+¥500</button>
+            <button type="button" class="quick-chip" data-add-jpy="1000">+¥1,000</button>
+            <button type="button" class="quick-chip" data-add-jpy="2000">+¥2,000</button>
+            <button type="button" class="quick-chip" data-add-jpy="5000">+¥5,000</button>
+            <button type="button" id="btn-clear-jpy" class="quick-chip reset">歸零</button>
+          </div>
+          <div class="tax-toggle-row">
+            <button type="button" class="tax-toggle active" data-tax-rate="10">一般商品 10%（滿 ¥5,500 含稅）</button>
+            <button type="button" class="tax-toggle" data-tax-rate="8">食品飲料 8%（滿 ¥5,400 含稅）</button>
+          </div>
+          <div class="tax-progress-wrap">
+            <div id="tax-progress-bar" class="tax-progress-bar"></div>
+          </div>
+          <div id="tax-status" class="tax-status">輸入日圓金額，即時計算距離退稅門檻（未稅 ¥5,000）還差多少！</div>
+        </div>
+
+        <!-- Full 2027 Japan Tax-Free New Refund Method Guide (Always Visible) -->
+        <div id="tax-guide-body"></div>
+      </section>
+
+      <!-- 6. 地圖與預約 -->
+      <section id="tab-map" class="tab-view" aria-label="地圖與預約">
+        <div class="section-head">
+          <h2>地點分佈地圖 ＆ 預約總表</h2>
+          <span id="count-map-pins" class="section-count"></span>
+        </div>
+
+        <div class="filter-bar">
+          <div id="filter-map-day" class="chip-row"></div>
+          <div id="filter-map-cat" class="chip-row"></div>
+        </div>
+
+        <div class="map-shell">
+          <div id="trip-map"></div>
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#2F5577;"></span>已確認住宿</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#3A6B50;"></span>必去景點</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#C6513A;"></span>必食餐廳</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#B28228;"></span>必買店舖</span>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top: 18px;">
+          <h2>📅 提前預約 ＆ 搶券清單</h2>
+          <span id="count-bookings" class="section-count"></span>
+        </div>
+        <div id="filter-booking-tier" class="chip-row" style="margin-bottom: 10px;"></div>
+        <div id="list-bookings"></div>
+      </section>
+    </main>
+
+    <!-- Fixed Bottom 6-Tab Navigation -->
+    <nav class="bottom-nav" aria-label="主導覽列">
+      <button type="button" class="nav-btn active" data-tab="tab-itinerary">
+        <span class="nav-icon">🗓️</span>
+        <span>行程</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tab-must-go">
+        <span class="nav-icon">🤩</span>
+        <span>必去</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tab-must-eat">
+        <span class="nav-icon">🤤</span>
+        <span>必食</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tab-must-buy">
+        <span class="nav-icon">😍</span>
+        <span>必買</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tab-shopping">
+        <span class="nav-icon">🛍️</span>
+        <span>退稅</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tab-map">
+        <span class="nav-icon">🗺️</span>
+        <span>地圖</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Show-to-Staff Big Japanese Name Modal -->
+  <div id="modal-staff" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="staff-modal-title">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong id="staff-modal-title" style="font-size:0.9rem; color:var(--ink-secondary);">🗣️ 出示給店員看（日文原名）</strong>
+        <button type="button" class="btn-mini" data-close-modal="modal-staff">關閉 ✕</button>
+      </div>
+      <div id="staff-jp-text" class="staff-jp-big"></div>
+      <p id="staff-zh-sub" style="margin:0 0 12px; font-size:0.84rem; color:var(--ink-secondary); text-align:center;"></p>
+      <div class="card-actions">
+        <button type="button" id="btn-copy-jp" class="btn btn-maps">📋 複製日文名稱</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sync & Backup Modal -->
+  <div id="modal-sync" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong id="sync-modal-title" style="font-size:0.96rem;">☁️ 三人資料同步與備份</strong>
+        <button type="button" class="btn-mini" data-close-modal="modal-sync">關閉 ✕</button>
+      </div>
+      <p style="margin:0 0 10px; font-size:0.81rem; color:var(--ink-secondary); line-height:1.55;">
+        目前所有「投票計數、退稅防呆 Checklist、匯率設定、訂位狀態」皆已自動儲存於本機 <code>localStorage</code>。
+        您可用下方按鈕將目前進度匯出成文字傳到 WhatsApp 給 Tiffany／Kelly 匯入，或於 <code>app.js</code> 的 <code>CLOUD_SYNC_CONFIG</code> 填入 Firebase／Google Apps Script 網址開啟即時雲端同步。
+      </p>
+      <div style="display:grid; gap:8px; margin-bottom:10px;">
+        <button type="button" id="btn-export-state" class="btn btn-maps">📤 複製目前進度代碼（傳給旅伴）</button>
+        <textarea id="sync-import-input" class="form-input" style="height:84px; padding:8px; font-family:monospace; font-size:0.75rem;" placeholder="貼上旅伴傳來的進度代碼後按下方匯入…"></textarea>
+        <button type="button" id="btn-import-state" class="btn btn-outline">📥 匯入並合併進度</button>
+      </div>
+      <p style="margin:0; font-size:0.74rem; color:var(--ink-muted);">
+        資料來源：<code>./trip_data.json</code>（更新 <code>trip_database.csv</code> 後重跑 <code>convert_csv_to_json.py</code> 即可自動同步所有行程與商店資料）。
+      </p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="./app.js"></script>
+</body>
+</html>
