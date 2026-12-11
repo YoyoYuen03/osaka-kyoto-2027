@@ -6,7 +6,7 @@
  * --------------------------------------------------------------------------
  * CLOUD SYNC ADAPTER HOOK (預留三人即時雲端同步介面)
  * --------------------------------------------------------------------------
- * 預設使用瀏覽器 localStorage 儲存；未來若要開啟 Yoyo / Tiffany / Kelly 即時同步，
+ * 預設使用瀏覽器 localStorage 儲存；未來若要開啟 Kelly / Tiffany / Yoyo 即時同步，
  * 可擇一填入 Firebase Firestore REST/SDK 或 Google Apps Script Web App URL，
  * 並將 enabled 改為 true 即可無縫接軌。
  */
@@ -14,17 +14,17 @@ const CLOUD_SYNC_CONFIG = {
   enabled: false,
   provider: "apps_script", // "firebase" | "apps_script"
   endpointUrl: "",         // 例如: "https://script.google.com/macros/s/YOUR_DEPLOY_ID/exec"
-  roomId: "osaka-kyoto-2027-ytk",
+  roomId: "osaka-kyoto-2027-kty",
 };
 
 const STORAGE_KEY = "osaka_kyoto_2027_state_v1";
 
 const DEFAULT_STATE = {
-  currentTraveler: "Yoyo",
+  currentTraveler: "Kelly",
   hkdRate: 0.052,
   taxRate: 10,
   calcJpy: 0,
-  // votes[itemId] = { love: ["Yoyo", ...], like: ["Tiffany", ...] }
+  // votes[itemId] = { love: ["Kelly", ...], like: ["Tiffany", ...] }
   votes: {},
   // taxChecklist[stepId] = true/false
   taxChecklist: {},
@@ -901,7 +901,7 @@ function bindEvents() {
     if (btn) switchTab(btn.dataset.tab);
   });
 
-  // Switch active traveler (Yoyo -> Tiffany -> Kelly)
+  // Switch active traveler (Kelly -> Tiffany -> Yoyo)
   document.getElementById("btn-switch-traveler").addEventListener("click", () => {
     const list = TRIP.meta.travelers;
     const idx = (list.indexOf(SyncStore.state.currentTraveler) + 1) % list.length;

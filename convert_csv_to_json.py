@@ -21,10 +21,10 @@ JSON_OUT = os.path.join(SCRIPT_DIR, "trip_data.json")
 # ---------------------------------------------------------------------------
 TRIP_META = {
     "title": "大阪・京都 9天自由行",
-    "subtitle": "2027.01.16 – 01.24 · Yoyo · Tiffany · Kelly",
+    "subtitle": "2027.01.16 – 01.24 · Kelly · Tiffany · Yoyo",
     "start_date": "2027-01-16",
     "end_date": "2027-01-24",
-    "travelers": ["Yoyo", "Tiffany", "Kelly"],
+    "travelers": ["Kelly", "Tiffany", "Yoyo"],
     "default_hkd_rate": 0.052,
     "flights": {
         "outbound": {
@@ -120,7 +120,7 @@ DAYS_CONFIG = [
             {"item_id": "KY-025", "time": "11:45", "duration": "25分", "transit": "步行 5 分至八坂塔旁", "note": "必買黃豆粉＋抹茶綜合現做蕨餅"},
             {"item_id": "KY-036", "time": "12:45", "duration": "45分", "transit": "沿祇園逛 KY-027 Yojiya 後步行過鴨川至四條河原町", "note": "炭火烤飯糰輕食午餐，快速不佔胃"},
             {"item_id": "KY-029", "time": "13:45", "duration": "45分", "transit": "地下鐵烏丸御池站直結新風館（順逛 KY-028 LE LABO）", "note": "2026/12 全新開幕全球首間 Matcha Kitsuné！"},
-            {"item_id": "KY-037", "time": "14:40", "duration": "35分", "transit": "步行回河原町京都 BAL", "note": "Tiffany & Kelly 專程試聞 BYREDO 日本限定／新香"},
+            {"item_id": "KY-037", "time": "14:40", "duration": "35分", "transit": "步行回河原町京都 BAL", "note": "Kelly & Tiffany 專程試聞 BYREDO 日本限定／新香"},
             {"item_id": "KY-038", "time": "15:35", "duration": "60分", "transit": "京阪「祇園四條站」搭至「出町柳站」步行 10 分", "note": "搶相生社良緣戒指御守「相の環守」＋河合神社鏡繪馬"},
             {"item_id": "KY-031", "time": "17:00", "duration": "40分", "transit": "返程至烏丸御池西洞院（週日開至 18:00；或逛高島屋）", "note": "順買 KY-026 GION GOZU 四條店宵夜布丁後回花傳抄泡溫泉！"},
         ],

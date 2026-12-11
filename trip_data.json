@@ -2,13 +2,13 @@
   "generated_from": "trip_database.csv",
   "meta": {
     "title": "大阪・京都 9天自由行",
-    "subtitle": "2027.01.16 – 01.24 · Yoyo · Tiffany · Kelly",
+    "subtitle": "2027.01.16 – 01.24 · Kelly · Tiffany · Yoyo",
     "start_date": "2027-01-16",
     "end_date": "2027-01-24",
     "travelers": [
-      "Yoyo",
+      "Kelly",
       "Tiffany",
-      "Kelly"
+      "Yoyo"
     ],
     "default_hkd_rate": 0.052,
     "flights": {
@@ -210,7 +210,7 @@
           "time": "14:40",
           "duration": "35分",
           "transit": "步行回河原町京都 BAL",
-          "note": "Tiffany & Kelly 專程試聞 BYREDO 日本限定／新香"
+          "note": "Kelly & Tiffany 專程試聞 BYREDO 日本限定／新香"
         },
         {
           "item_id": "KY-038",
