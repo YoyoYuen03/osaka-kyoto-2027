@@ -415,16 +415,25 @@ function renderItinerary() {
     flightHtml = `<div class="flight-strip">✈️ 回程航班：${esc(fl.route)} ｜ ${esc(fl.time)}（${esc(fl.note)}）</div>`;
   }
 
+  const mealMetaMap = {
+    breakfast: { label: "🌅 早餐", cls: "meal-breakfast", badge: "badge-meal-breakfast" },
+    lunch: { label: "☀️ 午餐", cls: "meal-lunch", badge: "badge-meal-lunch" },
+    dinner: { label: "🌙 晚餐", cls: "meal-dinner", badge: "badge-meal-dinner" },
+    supper: { label: "🍢 宵夜", cls: "meal-supper", badge: "badge-meal-supper" },
+  };
+
   const stopsHtml = dayObj.stops
     .map((stop) => {
       const item = ITEM_MAP[stop.item_id];
       if (!item) return "";
       const hasClosedWarn = item.closed_days.includes("⚠️") || item.closed_days.includes("休");
+      const mealMeta = stop.meal_type ? mealMetaMap[stop.meal_type] : null;
       return `
-        <article class="stop-card cat-${esc(item.category)}">
+        <article class="stop-card cat-${esc(item.category)} ${mealMeta ? mealMeta.cls : ""}">
           <div class="stop-top">
             <span class="time-badge num">🕒 ${esc(stop.time)} · 約 ${esc(stop.duration)}</span>
             <div class="card-badges" style="margin:0;">
+              ${mealMeta ? `<span class="badge ${mealMeta.badge}">${mealMeta.label}</span>` : ""}
               ${item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 指定必食</span>` : ""}
               <span class="badge badge-cat-${esc(item.category)}">${esc(item.category)}</span>
               <span class="badge badge-area">${esc(item.area)}</span>
@@ -495,6 +504,14 @@ function renderItinerary() {
         ${dayObj.alert ? `<div class="alert-box">⚠️ ${esc(dayObj.alert)}</div>` : ""}
       </div>
     </details>
+
+    <div class="meal-legend" aria-label="餐飲色塊標示說明">
+      <span class="meal-legend-label">🍽️ 餐飲色塊：</span>
+      <span class="badge badge-meal-breakfast">🌅 早餐</span>
+      <span class="badge badge-meal-lunch">☀️ 午餐</span>
+      <span class="badge badge-meal-dinner">🌙 晚餐</span>
+      <span class="badge badge-meal-supper">🍢 宵夜</span>
+    </div>
 
     <div class="timeline">${stopsHtml}</div>
 

@@ -425,6 +425,62 @@ body {
 .stop-card.cat-必買::before { background: var(--ochre); }
 .stop-card.cat-必去::before { background: var(--matcha); }
 
+/* Color-coded Meal Highlights on Itinerary Cards */
+.meal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+}
+
+.meal-legend-label {
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-right: 2px;
+}
+
+.stop-card.meal-breakfast {
+  background: linear-gradient(180deg, #FFFDF2 0%, #FFF8DE 100%);
+  border-color: #E7D28B;
+  border-left: 4px solid #C8921E;
+}
+.stop-card.meal-breakfast::before { background: #C8921E; }
+
+.stop-card.meal-lunch {
+  background: linear-gradient(180deg, #FFF8EE 0%, #FFEFD9 100%);
+  border-color: #ECC290;
+  border-left: 4px solid #D9721F;
+}
+.stop-card.meal-lunch::before { background: #D9721F; }
+
+.stop-card.meal-dinner {
+  background: linear-gradient(180deg, #FEF4F1 0%, #FCE6DF 100%);
+  border-color: #E6B5A8;
+  border-left: 4px solid #B83A2D;
+}
+.stop-card.meal-dinner::before { background: #B83A2D; }
+
+.stop-card.meal-supper {
+  background: linear-gradient(180deg, #F6F4FC 0%, #EBE6F7 100%);
+  border-color: #C5BAE3;
+  border-left: 4px solid #5B4B8A;
+}
+.stop-card.meal-supper::before { background: #5B4B8A; }
+
+.stop-card.meal-breakfast .place-highlights,
+.stop-card.meal-lunch .place-highlights,
+.stop-card.meal-dinner .place-highlights,
+.stop-card.meal-supper .place-highlights {
+  background: rgba(255, 255, 255, 0.75);
+}
+
 .stop-top {
   display: flex;
   align-items: center;
@@ -489,6 +545,10 @@ body {
 .badge-backup { background: #F0ECE3; color: var(--ink-muted); }
 .badge-book { background: var(--torii); color: #FFFFFF; }
 .badge-must-eat { background: linear-gradient(135deg, #B83A2D 0%, #D4652F 100%); color: #FFFFFF; font-weight: 700; letter-spacing: 0.02em; }
+.badge-meal-breakfast { background: #C8921E; color: #FFFFFF; font-weight: 700; }
+.badge-meal-lunch { background: #D9721F; color: #FFFFFF; font-weight: 700; }
+.badge-meal-dinner { background: #B83A2D; color: #FFFFFF; font-weight: 700; }
+.badge-meal-supper { background: #5B4B8A; color: #FFFFFF; font-weight: 700; }
 
 .place-name {
   margin: 0;
