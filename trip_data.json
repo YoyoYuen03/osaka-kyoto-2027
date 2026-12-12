@@ -308,10 +308,10 @@
       "day": 4,
       "date": "1/19 (二)",
       "city": "大阪",
-      "title": "梅田 Day 1｜阪急・LUCUA 角色專區・Alpen → 燒肉 Ushigoro → 福島關東煮宵夜",
+      "title": "梅田 Day 1｜阪急 ÉCHIRÉ・山根屋生義大利麵・LUCUA・Alpen → 燒肉 Ushigoro → 福島關東煮",
       "hotel_id": "HOTEL-3",
-      "transport_memo": "從住一步行 7 分至「心齋橋站」搭 **Osaka Metro 御堂筋線（心齋橋→梅田，約 7 分）**，白天全靠梅田站連通商場步行逛街；晚餐吃完燒肉後搭 **JR 大阪環狀線 1 站（大阪→福島，約 2 分）**＋步行 5 分吃福島「花くじら」關東煮宵夜 → 宵夜後搭 JR 環狀線回大阪（2 分）轉御堂筋線回心齋橋（7 分）＋步行 7 分回民宿！",
-      "ticket_tip": "午餐直接在 LUCUA B2F バルチカ或梅田商場自由輕食！中崎町文青區留到 Day 7 週五（避開 OSA COFFEE 週二公休）。",
+      "transport_memo": "從住一步行 7 分至「心齋橋站」搭 **Osaka Metro 御堂筋線（心齋橋→梅田，約 7 分）**，白天全靠梅田站連通商場步行逛街（早上買完 ÉCHIRÉ 直接搭電梯上同棟 12F 吃山根屋生義大利麵！）；晚餐吃完燒肉後搭 **JR 大阪環狀線 1 站（大阪→福島，約 2 分）**＋步行 5 分吃福島「花くじら」關東煮宵夜 → 宵夜後搭 JR 環狀線回大阪（2 分）轉御堂筋線回心齋橋（7 分）＋步行 7 分回民宿！",
+      "ticket_tip": "ÉCHIRÉ（B2F）與新加入的必食午餐「yamaneya pasta fresca（12F）」在同一棟阪急梅田大樓內，零繞路！中崎町文青區留到 Day 7 週五（避開 OSA COFFEE 週二公休）。",
       "alert": "燒肉「うしごろ 梅田店」建議預約 19:00 晚餐，以便 21:00 前抵達福島「花くじら關東煮」（營業至 23:00、L.O. 22:30、⚠️僅收現金）！",
       "stops": [
         {
@@ -322,31 +322,38 @@
           "note": "10:00 開門搶艾許奶油費南雪／限量甜點，順吃阪神 B2F OS-039 おこっぺ牛奶"
         },
         {
-          "item_id": "OS-030",
+          "item_id": "OS-059",
           "time": "11:30",
-          "duration": "195分",
+          "duration": "65分",
           "meal_type": "lunch",
-          "transit": "由阪急梅田步行約 4 分直結 JR 大阪站 LUCUA / LUCUA 1100 / LUCUA SOUTH",
-          "note": "☀️ 逛街＋館內午餐！2026/11 新開幕 10–13F 角色動漫專區逛爆，午餐可於 LUCUA B2F バルチカ或美食街自由覓食！"
+          "transit": "阪急梅田本店 B2F 直接搭電梯上同棟 12F（步行約 2 分免出館！）",
+          "note": "⭐ 指定必食午餐！yamaneya pasta fresca（山根屋自家製 Q 彈生義大利麵，11:30 前進場避開上班族排隊！）"
+        },
+        {
+          "item_id": "OS-030",
+          "time": "12:45",
+          "duration": "145分",
+          "transit": "由阪急梅田下樓步行約 4 分直結 JR 大阪站 LUCUA / LUCUA 1100 / LUCUA SOUTH",
+          "note": "2026/11 新開幕 10–13F 角色動漫專區：吉伊卡哇、三麗鷗、Nintendo、Pokémon 逛爆！"
         },
         {
           "item_id": "OS-038",
-          "time": "15:00",
+          "time": "15:15",
           "duration": "45分",
           "transit": "LUCUA 館內搭電梯至 5F（步行 2 分，現場候位）",
           "note": "必吃冬季限定草莓奶油千層可麗餅蛋糕"
         },
         {
           "item_id": "OS-032",
-          "time": "15:50",
-          "duration": "75分",
+          "time": "16:05",
+          "duration": "70分",
           "transit": "由 LUCUA 步行約 7 分至茶屋町 6 層樓運動旗艦店（2026/8 新開幕）",
           "note": "超齊全潮鞋、跑步、戶外裝備一次補齊（支援退稅）"
         },
         {
           "item_id": "OS-029",
-          "time": "17:15",
-          "duration": "35分",
+          "time": "17:20",
+          "duration": "30分",
           "transit": "由茶屋町步行約 10 分至東梅田（授與所開至 18:00，務必 17:45 前買御守！）",
           "note": "露天神社（お初天神）求戀愛良緣御守＆水占卜籤"
         },
@@ -470,37 +477,51 @@
       "day": 7,
       "date": "1/22 (五)",
       "city": "大阪",
-      "title": "梅田一日｜Grand Front・KITTE・中崎町咖啡・爐端燒 → 23:00 宵夜牛舌吉次",
+      "title": "梅田一日｜Grand Front・Bindu 30F 印度咖哩・grenier 千層酥・KITTE・中崎町 → 23:00 宵夜牛舌吉次",
       "hotel_id": "HOTEL-3",
-      "transport_memo": "由住一步行 7 分至「心齋橋站」搭 **Osaka Metro 御堂筋線（心齋橋→梅田，約 7 分）**深度逛梅田第二日（Grand Front／LINKS、KITTE、中崎町咖啡巷弄、爐端燒）；晚間搭御堂筋線回心齋橋（約 7 分）先回民宿放戰利品休息，**23:00 步行 5 分**去吃「牛舌炭火燒 吉次 鰻谷店」宵夜！",
-      "ticket_tip": "今天週五中崎町 OSA COFFEE 與梅田全區商場皆正常營業！整天留在梅田慢慢逛不趕路，晚上回心齋橋吃 23:00 牛舌宵夜超爽！",
-      "alert": "「牛舌炭火燒 吉次 鰻谷店」週五營業至凌晨 02:00（週五晚間極熱門，務必提前預約 23:00 3 人席！亦請 18:30 爐端燒別點太飽）。",
+      "transport_memo": "由住一步行 7 分至「心齋橋站」搭 **Osaka Metro 御堂筋線（心齋橋→梅田，約 7 分）**深度逛梅田第二日！中午去阪急グランドビル 30F 吃「Bindu 高空印度咖哩」，搭電梯下同棟 1F 直接衝「grenier 焦糖千層酥」零繞路！晚間搭御堂筋線回心齋橋（約 7 分）先回民宿放戰利品休息，**23:00 步行 5 分**去吃「牛舌炭火燒 吉次 鰻谷店」宵夜！",
+      "ticket_tip": "Bindu（30F）與 grenier 焦糖千層酥（1F）就在同一棟「阪急グランドビル」超順路！今天週五中崎町 OSA COFFEE 與梅田全區商場皆正常營業。",
+      "alert": "「Bindu 30F」可先線上訂位 11:45 窗邊席；「牛舌炭火燒 吉次 鰻谷店」週五營業至凌晨 02:00（週五晚間極熱門，務必提前預約 23:00 3 人席！）。",
       "stops": [
         {
           "item_id": "OS-033",
-          "time": "10:30",
-          "duration": "110分",
+          "time": "10:15",
+          "duration": "80分",
           "transit": "住一步行 7 分至心齋橋站 → 搭御堂筋線至「梅田站」（約 7 分）＋步行 4 分至 LINKS UMEDA / Grand Front",
           "note": "逛 LINKS 1–2F 超大 UNIQLO、Grand Front 北館 3–4F 超大 MUJI 與梅田連通商場"
         },
         {
-          "item_id": "OS-031",
-          "time": "12:30",
-          "duration": "105分",
+          "item_id": "OS-060",
+          "time": "11:45",
+          "duration": "70分",
           "meal_type": "lunch",
-          "transit": "由 Grand Front 步行約 5 分至 JR 大阪站西口直結 KITTE 大阪",
-          "note": "☀️ 逛街＋館內午餐！於 B1F／4–5F 美食樓層享用午餐，順逛 2F 日本各地物產館＆伴手禮"
+          "transit": "由 Grand Front 步行約 5 分至「阪急グランドビル」搭直達電梯上 30F（阪急 32 番街 空庭Dining）",
+          "note": "⭐ 指定必食午餐！Bindu 30F 高空景觀印度咖哩＆現烤牽絲起司烤餅（午間套餐 CP 值超高，建議預約！）"
+        },
+        {
+          "item_id": "OS-061",
+          "time": "13:00",
+          "duration": "30分",
+          "transit": "Bindu 用餐完搭電梯直下同棟「阪急グランドビル 1F」（步行 1 分！）",
+          "note": "⭐ 指定必食甜點！grenier 梅田店超酥脆「焦糖千層酥（ブリュレミルフィーユ）」，份量扎實建議 2 人分食！"
+        },
+        {
+          "item_id": "OS-031",
+          "time": "13:40",
+          "duration": "75分",
+          "transit": "由阪急グランドビル步行約 6 分至 JR 大阪站西口直結 KITTE 大阪",
+          "note": "逛 2F 全日本各地物產館與人氣伴手禮（可順看 OS-040 / OS-041）"
         },
         {
           "item_id": "OS-044",
-          "time": "14:30",
-          "duration": "60分",
+          "time": "15:05",
+          "duration": "55分",
           "transit": "由梅田步行約 10 分進入中崎町（或搭谷町線 東梅田→中崎町 1 站約 2 分＋步行 4 分）",
-          "note": "人氣梨子 Logo 質感咖啡廳，必吃酥脆千層可麗餅＆炸豬排三明治"
+          "note": "人氣梨子 Logo 質感咖啡廳，品嚐手沖咖啡或酥脆千層可麗餅"
         },
         {
           "item_id": "OS-045",
-          "time": "15:40",
+          "time": "16:10",
           "duration": "55分",
           "transit": "中崎町復古巷弄步行約 3 分（週五正常營業！）",
           "note": "機場登機證主題咖啡館，必點經典布丁與飛機拉花拿鐵；飯前可於中崎町古著小店或梅田百貨補逛"
@@ -2862,7 +2883,7 @@
       "lat": 34.7002,
       "lng": 135.5005,
       "scheduled_day": 4,
-      "scheduled_time": "17:15",
+      "scheduled_time": "17:20",
       "in_backup_pool": false,
       "buyers": [
         "共用"
@@ -2890,7 +2911,7 @@
       "lat": 34.7031,
       "lng": 135.4956,
       "scheduled_day": 4,
-      "scheduled_time": "11:30",
+      "scheduled_time": "12:45",
       "in_backup_pool": false,
       "buyers": [
         "Yoyo",
@@ -2920,7 +2941,7 @@
       "lat": 34.7016,
       "lng": 135.4939,
       "scheduled_day": 7,
-      "scheduled_time": "12:30",
+      "scheduled_time": "13:40",
       "in_backup_pool": false,
       "buyers": [
         "共用"
@@ -2948,7 +2969,7 @@
       "lat": 34.7061,
       "lng": 135.4988,
       "scheduled_day": 4,
-      "scheduled_time": "15:50",
+      "scheduled_time": "16:05",
       "in_backup_pool": false,
       "buyers": [
         "共用"
@@ -2976,7 +2997,7 @@
       "lat": 34.7025,
       "lng": 135.4985,
       "scheduled_day": 7,
-      "scheduled_time": "10:30",
+      "scheduled_time": "10:15",
       "in_backup_pool": false,
       "buyers": [
         "共用"
@@ -3116,7 +3137,7 @@
       "lat": 34.7033,
       "lng": 135.4958,
       "scheduled_day": 4,
-      "scheduled_time": "15:00",
+      "scheduled_time": "15:15",
       "in_backup_pool": false,
       "buyers": [
         "共用"
@@ -3284,7 +3305,7 @@
       "lat": 34.7076,
       "lng": 135.5042,
       "scheduled_day": 7,
-      "scheduled_time": "14:30",
+      "scheduled_time": "15:05",
       "in_backup_pool": false,
       "buyers": [
         "共用"
@@ -3312,7 +3333,7 @@
       "lat": 34.7068,
       "lng": 135.5051,
       "scheduled_day": 7,
-      "scheduled_time": "15:40",
+      "scheduled_time": "16:10",
       "in_backup_pool": false,
       "buyers": [
         "共用"
@@ -3677,6 +3698,90 @@
       "lng": 135.5032,
       "scheduled_day": 3,
       "scheduled_time": "19:30",
+      "in_backup_pool": false,
+      "buyers": [
+        "共用"
+      ],
+      "ref_price_jpy": 0
+    },
+    {
+      "id": "OS-059",
+      "city": "大阪",
+      "area": "梅田・中崎町・福島",
+      "category": "必食",
+      "name_zh_en": "yamaneya pasta fresca（山根屋生義大利麵 阪急梅田 12F）",
+      "name_jp": "やまねや 生パスタ研究所（阪急うめだ本店 12F）",
+      "nearest_station": "Osaka Metro 御堂筋線「梅田站」／阪急「大阪梅田站」步行約2–3分（大阪梅田ツインタワーズ・ノース／阪急梅田本店 12F）",
+      "opening_hours": "11:00–22:00（部分時段標 11:30–22:00，依百貨公告）",
+      "closed_days": "無休（依阪急うめだ本店營業）",
+      "reservation_required": "否（現場排隊／抽號）",
+      "booking_tier": "queue",
+      "booking_window": "⭐ 指定必食！阪急梅田 12F 現場候位，目標 Day 4 1/19 週二 11:30 提早進場避開午休排隊人潮",
+      "must_eat_locked": true,
+      "highlights": "⭐12.13 指定必食！大阪人氣自家製生義大利麵名店「山根屋」進駐阪急梅田 12F！主打超 Q 彈手工生義大利麵（奶油、肉醬、明太子與季節限定款），與 ÉCHIRÉ 位於同棟大樓搭電梯直上超順路！",
+      "maps_url": "https://maps.app.goo.gl/rT4vmUBvF8kWCtyQ8",
+      "sources": "google map link 12.13 更新",
+      "needs_confirmation": false,
+      "lat": 34.7025,
+      "lng": 135.4988,
+      "scheduled_day": 4,
+      "scheduled_time": "11:30",
+      "in_backup_pool": false,
+      "buyers": [
+        "共用"
+      ],
+      "ref_price_jpy": 0
+    },
+    {
+      "id": "OS-060",
+      "city": "大阪",
+      "area": "梅田・中崎町・福島",
+      "category": "必食",
+      "name_zh_en": "Bindu 梅田阪急グランドビル店（30F 高空印度咖哩・起司烤餅）",
+      "name_jp": "インドレストラン BINDU 梅田阪急グランドビル店（阪急32番街 30F）",
+      "nearest_station": "Osaka Metro 御堂筋線「梅田站」步行約1分／JR「大阪站」・阪急「大阪梅田站」步行約3分（阪急グランドビル 30F）",
+      "opening_hours": "平日 11:00–15:30（L.O. 15:00）、17:00–23:00（L.O. 22:30）；週末及假日 11:00–23:00（L.O. 22:30）",
+      "closed_days": "無休（不定休，僅 12/31–1/1 休）",
+      "reservation_required": "建議預約",
+      "booking_tier": "recommended",
+      "booking_window": "⭐ 指定必食！阪急 32 番街 30F 高空印度咖哩，建議透過 HotPepper／官網線上預約窗邊席（目標 Day 7 1/22 週五 11:45 午餐）",
+      "must_eat_locked": true,
+      "highlights": "⭐12.13 指定必食！位於阪急 32 番街 空庭Dining 30 樓的高空景觀正宗印度料理名店！午間套餐高 CP 值（約 ¥1",
+      "maps_url": "100 起），必吃現烤牽絲起司烤餅（チーズナン）配多款濃郁印度咖哩，邊俯瞰梅田高空全景邊享午餐；可透過 HotPepper／官網線上預約。",
+      "sources": "https://maps.app.goo.gl/3z65PfhDTcgxNuxSA",
+      "needs_confirmation": false,
+      "lat": 34.7032,
+      "lng": 135.4995,
+      "scheduled_day": 7,
+      "scheduled_time": "11:45",
+      "in_backup_pool": false,
+      "buyers": [
+        "共用"
+      ],
+      "ref_price_jpy": 1
+    },
+    {
+      "id": "OS-061",
+      "city": "大阪",
+      "area": "梅田・中崎町・福島",
+      "category": "必食",
+      "name_zh_en": "grenier 梅田店（焦糖千層酥ブリュレミルフィーユ專賣）",
+      "name_jp": "grenier（グルニエ）梅田店",
+      "nearest_station": "Osaka Metro 御堂筋線「梅田站」／阪急「大阪梅田站」步行約2分（阪急グランドビル 1F，就在 Bindu 同棟 1 樓！）",
+      "opening_hours": "10:00–20:00（熱門焦糖千層酥售完提早結束）",
+      "closed_days": "不定休",
+      "reservation_required": "否（現場排隊／外帶）",
+      "booking_tier": "queue",
+      "booking_window": "⭐ 指定必食！阪急グランドビル 1F 外帶現場排隊（焦糖千層酥售完提早打烊，目標 Day 7 1/22 週五 13:00）",
+      "must_eat_locked": true,
+      "highlights": "⭐12.13 指定必食！IG 爆紅大阪梅田必吃甜點！招牌「焦糖千層酥（ブリュレミルフィーユ）」酥皮層次極致香脆、表面焦糖微苦焦香配滑順卡士達忌廉，份量頗大建議 2 人共享；另有法式費南雪與餅乾禮盒。",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=grenier%EF%BC%88%E3%82%B0%E3%83%AB%E3%83%8B%E3%82%A8%EF%BC%89%E6%A2%85%E7%94%B0%E5%BA%97+%E5%A4%A7%E9%98%AA",
+      "sources": "google map link 12.13 更新截圖",
+      "needs_confirmation": false,
+      "lat": 34.7031,
+      "lng": 135.4995,
+      "scheduled_day": 7,
+      "scheduled_time": "13:00",
       "in_backup_pool": false,
       "buyers": [
         "共用"
