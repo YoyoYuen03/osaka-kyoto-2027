@@ -375,6 +375,7 @@ function matchesCityFilter(itemCity, selected) {
 
 function matchesStatusFilter(item, selected) {
   if (selected === "全部") return true;
+  if (selected === "⭐ 指定必食") return !!item.must_eat_locked;
   if (selected === "已排行程") return item.scheduled_day !== null;
   if (selected === "備案池") return item.in_backup_pool;
   return true;
@@ -424,6 +425,7 @@ function renderItinerary() {
           <div class="stop-top">
             <span class="time-badge num">🕒 ${esc(stop.time)} · 約 ${esc(stop.duration)}</span>
             <div class="card-badges" style="margin:0;">
+              ${item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 指定必食</span>` : ""}
               <span class="badge badge-cat-${esc(item.category)}">${esc(item.category)}</span>
               <span class="badge badge-area">${esc(item.area)}</span>
             </div>
@@ -538,6 +540,7 @@ function renderVoteCard(item, loveLabel, likeLabel) {
   return `
     <article class="place-card">
       <div class="card-badges">
+        ${item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 指定必食</span>` : ""}
         <span class="badge badge-cat-${esc(item.category)}">${esc(item.city)} · ${esc(item.area)}</span>
         ${dayBadge}
         ${item.booking_tier === "must" ? `<span class="badge badge-book">必預約</span>` : ""}
@@ -570,7 +573,9 @@ function renderVoteCard(item, loveLabel, likeLabel) {
 
 function renderCategoryList({ cat, stateObj, listId, countId, cityContainerId, statusContainerId, loveLabel, likeLabel, cityOptions, withSort }) {
   renderFilterChips(cityContainerId, cityOptions, stateObj.city, `cat-city-${cat}`);
-  const statusOpts = withSort ? ["全部", "已排行程", "備案池", "🔥 人氣最高"] : ["全部", "已排行程", "備案池"];
+  let statusOpts = ["全部", "已排行程", "備案池"];
+  if (cat === "必食") statusOpts = ["全部", "⭐ 指定必食", "已排行程", "備案池"];
+  if (withSort) statusOpts.push("🔥 人氣最高");
   const activeStatusChip = stateObj.sort === "popular" ? "🔥 人氣最高" : stateObj.status;
   renderFilterChips(statusContainerId, statusOpts, activeStatusChip, `cat-status-${cat}`);
 
@@ -588,6 +593,9 @@ function renderCategoryList({ cat, stateObj, listId, countId, cityContainerId, s
 
   if (stateObj.sort === "popular") {
     rows = [...rows].sort((a, b) => getVoteInfo(b.id).totalScore - getVoteInfo(a.id).totalScore);
+  } else if (cat === "必食") {
+    // Bubble ⭐ 指定必食 to the top by default in 必食 tab for instant visibility
+    rows = [...rows].sort((a, b) => Number(!!b.must_eat_locked) - Number(!!a.must_eat_locked));
   }
 
   document.getElementById(countId).textContent = `顯示 ${rows.length} 筆`;
@@ -1026,6 +1034,7 @@ function renderBookings() {
           <div class="booking-top">
             <div>
               <div class="card-badges">
+                ${it.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 指定必食</span>` : ""}
                 ${tierLabels[it.booking_tier]}
                 ${it.scheduled_day ? `<span class="badge badge-day">Day ${it.scheduled_day}</span>` : `<span class="badge badge-backup">備案池</span>`}
               </div>
