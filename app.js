@@ -52,8 +52,8 @@ const SyncStore = {
     const btn = document.getElementById("btn-open-sync");
     if (!btn) return;
     if (!this.isCloudEnabled()) {
-      btn.textContent = "⚪ 本機";
-      btn.title = "目前僅儲存在本機，點此設定三人即時雲端同步";
+      btn.textContent = "📤 同步";
+      btn.title = "一鍵傳送最新投票連結給 Kelly / Tiffany / Yoyo 自動合併";
     } else if (this.cloudStatus === "syncing") {
       btn.textContent = "🔄 同步中";
       btn.title = "正在同步三人最新投票與進度";
@@ -63,6 +63,80 @@ const SyncStore = {
     } else {
       btn.textContent = "🟢 同步中";
       btn.title = "已連線三人即時雲端同步";
+    }
+  },
+
+  buildShareSyncUrl() {
+    const travelers = ["Kelly", "Tiffany", "Yoyo"];
+    const compactVotes = {};
+    for (const [id, v] of Object.entries(this.state.votes || {})) {
+      let loveMask = 0;
+      let likeMask = 0;
+      (v.love || []).forEach((n) => {
+        const i = travelers.indexOf(n);
+        if (i >= 0) loveMask |= 1 << i;
+      });
+      (v.like || []).forEach((n) => {
+        const i = travelers.indexOf(n);
+        if (i >= 0) likeMask |= 1 << i;
+      });
+      if (loveMask || likeMask) compactVotes[id] = [loveMask, likeMask];
+    }
+    const booked = Object.entries(this.state.bookings || {})
+      .filter(([, st]) => st === "booked")
+      .map(([id]) => id);
+    const checks = Object.entries(this.state.taxChecklist || {})
+      .filter(([, ok]) => !!ok)
+      .map(([id]) => id);
+
+    const payload = { v: compactVotes, b: booked, t: checks };
+    const json = JSON.stringify(payload);
+    const b64 = btoa(unescape(encodeURIComponent(json)))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, "");
+    const base = window.location.href.split("#")[0];
+    return `${base}#sync=${b64}`;
+  },
+
+  tryImportFromUrlHash() {
+    const hash = window.location.hash || "";
+    if (!hash.startsWith("#sync=")) return false;
+    try {
+      let b64 = hash.slice(6).replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const json = decodeURIComponent(escape(atob(b64)));
+      const data = JSON.parse(json);
+      const travelers = ["Kelly", "Tiffany", "Yoyo"];
+
+      const remote = { votes: {}, bookings: {}, taxChecklist: {} };
+      if (data.v && typeof data.v === "object") {
+        for (const [id, masks] of Object.entries(data.v)) {
+          const [loveMask, likeMask] = masks;
+          remote.votes[id] = {
+            love: travelers.filter((_, i) => (loveMask & (1 << i)) !== 0),
+            like: travelers.filter((_, i) => (likeMask & (1 << i)) !== 0),
+          };
+        }
+      }
+      if (Array.isArray(data.b)) {
+        data.b.forEach((id) => {
+          remote.bookings[id] = "booked";
+        });
+      }
+      if (Array.isArray(data.t)) {
+        data.t.forEach((id) => {
+          remote.taxChecklist[id] = true;
+        });
+      }
+
+      this.mergeRemoteState(remote);
+      // Clean URL hash so refreshing doesn't re-import stale link
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      return true;
+    } catch (err) {
+      console.warn("Failed to decode #sync hash:", err);
+      return false;
     }
   },
 
@@ -76,6 +150,7 @@ const SyncStore = {
     } catch (err) {
       console.warn("localStorage load failed:", err);
     }
+    this.importedFromLink = this.tryImportFromUrlHash();
     this.updateSyncBadge();
     if (this.isCloudEnabled()) {
       this.pullFromCloud();
@@ -1020,6 +1095,35 @@ function bindEvents() {
     document.getElementById("modal-sync").classList.add("open");
   });
 
+  document.getElementById("btn-share-sync-link").addEventListener("click", async () => {
+    const url = SyncStore.buildShareSyncUrl();
+    const who = SyncStore.state.currentTraveler;
+    const text = `${who} 更新了大阪・京都行程投票！點開連結自動合併進度 👉 ${url}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "2027 大阪・京都行程投票同步", text, url });
+        closeModal("modal-sync");
+        return;
+      } catch {
+        // User canceled or unsupported
+      }
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    closeModal("modal-sync");
+  });
+
+  document.getElementById("btn-copy-sync-link").addEventListener("click", async () => {
+    const url = SyncStore.buildShareSyncUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+      closeModal("modal-sync");
+      showToast("已複製同步連結！直接傳到 WhatsApp 給旅伴點開即可合併");
+    } catch {
+      document.getElementById("sync-import-input").value = url;
+      showToast("已將同步連結填入下方框，請手動複製");
+    }
+  });
+
   document.getElementById("btn-export-state").addEventListener("click", async () => {
     const code = JSON.stringify(SyncStore.state);
     try {
@@ -1274,6 +1378,9 @@ async function boot() {
 
   bindEvents();
   renderAll();
+  if (SyncStore.importedFromLink) {
+    showToast("✅ 已自動合併旅伴的最新投票與訂位進度！");
+  }
 }
 
 boot();

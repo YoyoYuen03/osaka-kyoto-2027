@@ -206,21 +206,24 @@
   <div id="modal-sync" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
     <div class="modal-sheet">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <strong id="sync-modal-title" style="font-size:0.96rem;">☁️ 三人資料同步與備份</strong>
+        <strong id="sync-modal-title" style="font-size:0.96rem;">📤 一鍵同步投票給旅伴</strong>
         <button type="button" class="btn-mini" data-close-modal="modal-sync">關閉 ✕</button>
       </div>
-      <p style="margin:0 0 10px; font-size:0.81rem; color:var(--ink-secondary); line-height:1.55;">
-        目前所有「投票計數、退稅防呆 Checklist、匯率設定、訂位狀態」皆已自動儲存於本機 <code>localStorage</code>。
-        您可用下方按鈕將目前進度匯出成文字傳到 WhatsApp 給旅伴（Kelly／Tiffany／Yoyo）匯入，或於 <code>app.js</code> 的 <code>CLOUD_SYNC_CONFIG</code> 填入 Firebase／Google Apps Script 網址開啟即時雲端同步。
+      <p style="margin:0 0 12px; font-size:0.82rem; color:var(--ink-secondary); line-height:1.55;">
+        <strong>免註冊、免設定！</strong>投完票點下方按鈕把「專屬同步連結」傳到 WhatsApp 群組，另外兩位旅伴（Kelly／Tiffany／Yoyo）<strong>只要點開連結</strong>，網頁就會自動把大家的投票與訂位進度合併在一起！
       </p>
-      <div style="display:grid; gap:8px; margin-bottom:10px;">
-        <button type="button" id="btn-export-state" class="btn btn-maps">📤 複製目前進度代碼（傳給旅伴）</button>
-        <textarea id="sync-import-input" class="form-input" style="height:84px; padding:8px; font-family:monospace; font-size:0.75rem;" placeholder="貼上旅伴傳來的進度代碼後按下方匯入…"></textarea>
-        <button type="button" id="btn-import-state" class="btn btn-outline">📥 匯入並合併進度</button>
+      <div style="display:grid; gap:8px; margin-bottom:12px;">
+        <button type="button" id="btn-share-sync-link" class="btn btn-maps">📲 一鍵分享同步連結到 WhatsApp</button>
+        <button type="button" id="btn-copy-sync-link" class="btn btn-outline">🔗 複製同步連結（手動貼給旅伴）</button>
       </div>
-      <p style="margin:0; font-size:0.74rem; color:var(--ink-muted);">
-        資料來源：<code>./trip_data.json</code>（更新 <code>trip_database.csv</code> 後重跑 <code>convert_csv_to_json.py</code> 即可自動同步所有行程與商店資料）。
-      </p>
+      <details style="margin-top:8px; font-size:0.78rem; color:var(--ink-muted);">
+        <summary style="cursor:pointer; font-weight:600; margin-bottom:8px;">進階：手動匯入代碼備份</summary>
+        <div style="display:grid; gap:6px;">
+          <button type="button" id="btn-export-state" class="btn btn-outline">📋 複製 JSON 備份代碼</button>
+          <textarea id="sync-import-input" class="form-input" style="height:68px; padding:8px; font-family:monospace; font-size:0.74rem;" placeholder="貼上 JSON 代碼後按匯入…"></textarea>
+          <button type="button" id="btn-import-state" class="btn btn-outline">📥 匯入並合併進度</button>
+        </div>
+      </details>
     </div>
   </div>
 
