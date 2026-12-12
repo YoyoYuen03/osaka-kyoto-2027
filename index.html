@@ -206,15 +206,16 @@
   <div id="modal-sync" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
     <div class="modal-sheet">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <strong id="sync-modal-title" style="font-size:0.96rem;">📤 一鍵同步投票給旅伴</strong>
+        <strong id="sync-modal-title" style="font-size:0.96rem;">🟢 三人即時雲端同步</strong>
         <button type="button" class="btn-mini" data-close-modal="modal-sync">關閉 ✕</button>
       </div>
       <p style="margin:0 0 12px; font-size:0.82rem; color:var(--ink-secondary); line-height:1.55;">
-        <strong>免註冊、免設定！</strong>投完票點下方按鈕把「專屬同步連結」傳到 WhatsApp 群組，另外兩位旅伴（Kelly／Tiffany／Yoyo）<strong>只要點開連結</strong>，網頁就會自動把大家的投票與訂位進度合併在一起！
+        <strong>已開啟全自動雲端同步！</strong>Kelly、Tiffany、Yoyo 任一人投票、切換「已訂位」或勾選退稅 Checklist，系統會自動即時寫入共享雲端並每 8 秒自動更新至所有人的手機（無須傳送連結）。
       </p>
       <div style="display:grid; gap:8px; margin-bottom:12px;">
-        <button type="button" id="btn-share-sync-link" class="btn btn-maps">📲 一鍵分享同步連結到 WhatsApp</button>
-        <button type="button" id="btn-copy-sync-link" class="btn btn-outline">🔗 複製同步連結（手動貼給旅伴）</button>
+        <button type="button" id="btn-force-cloud-sync" class="btn btn-maps">🔄 立即同步最新雲端資料</button>
+        <button type="button" id="btn-share-sync-link" class="btn btn-outline">📲 分享網頁連結給旅伴</button>
+        <button type="button" id="btn-copy-sync-link" class="btn btn-outline" style="display:none;">🔗 複製同步連結</button>
       </div>
       <details style="margin-top:8px; font-size:0.78rem; color:var(--ink-muted);">
         <summary style="cursor:pointer; font-weight:600; margin-bottom:8px;">進階：手動匯入代碼備份</summary>

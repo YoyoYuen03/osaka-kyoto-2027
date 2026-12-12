@@ -11,9 +11,9 @@
  * 並將 enabled 改為 true 即可無縫接軌。
  */
 const CLOUD_SYNC_CONFIG = {
-  enabled: false,
+  enabled: true,
   provider: "apps_script",
-  endpointUrl: "", // 填入部署好的 Google Apps Script 網址後將 enabled 改為 true
+  endpointUrl: "https://script.google.com/macros/s/AKfycbxcC1rsTsmj9n2bArqdxS-LgF7wFLwDQYNVCDCwRY5AaETlsbu4eL1TIfAONFX6G6ugDg/exec",
   pollIntervalMs: 8000,
 };
 
@@ -1095,13 +1095,21 @@ function bindEvents() {
     document.getElementById("modal-sync").classList.add("open");
   });
 
+  document.getElementById("btn-force-cloud-sync")?.addEventListener("click", async () => {
+    closeModal("modal-sync");
+    await SyncStore.pullFromCloud(false);
+    showToast(SyncStore.cloudStatus === "connected" ? "✅ 已同步最新雲端進度！" : "⚠️ 雲端連線異常，請稍後再試");
+  });
+
   document.getElementById("btn-share-sync-link").addEventListener("click", async () => {
-    const url = SyncStore.buildShareSyncUrl();
+    const url = SyncStore.isCloudEnabled() ? window.location.href.split("#")[0] : SyncStore.buildShareSyncUrl();
     const who = SyncStore.state.currentTraveler;
-    const text = `${who} 更新了大阪・京都行程投票！點開連結自動合併進度 👉 ${url}`;
+    const text = SyncStore.isCloudEnabled()
+      ? `2027 大阪・京都 9天自由行互動行程表（三人即時自動同步）👉 ${url}`
+      : `${who} 更新了大阪・京都行程投票！點開連結自動合併進度 👉 ${url}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: "2027 大阪・京都行程投票同步", text, url });
+        await navigator.share({ title: "2027 大阪・京都 9天自由行", text, url });
         closeModal("modal-sync");
         return;
       } catch {
