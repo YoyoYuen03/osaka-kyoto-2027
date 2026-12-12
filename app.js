@@ -12,9 +12,9 @@
  */
 const CLOUD_SYNC_CONFIG = {
   enabled: false,
-  provider: "apps_script", // "firebase" | "apps_script"
-  endpointUrl: "",         // 例如: "https://script.google.com/macros/s/YOUR_DEPLOY_ID/exec"
-  roomId: "osaka-kyoto-2027-kty",
+  provider: "apps_script",
+  endpointUrl: "", // 填入部署好的 Google Apps Script 網址後將 enabled 改為 true
+  pollIntervalMs: 8000,
 };
 
 const STORAGE_KEY = "osaka_kyoto_2027_state_v1";
@@ -34,6 +34,37 @@ const DEFAULT_STATE = {
 
 const SyncStore = {
   state: structuredClone(DEFAULT_STATE),
+  cloudStatus: "local", // "local" | "syncing" | "connected" | "error"
+  pollTimer: null,
+
+  getEndpoint() {
+    if (CLOUD_SYNC_CONFIG.enabled && CLOUD_SYNC_CONFIG.endpointUrl) {
+      return CLOUD_SYNC_CONFIG.endpointUrl.trim();
+    }
+    return (localStorage.getItem("osaka_kyoto_2027_cloud_url") || "").trim();
+  },
+
+  isCloudEnabled() {
+    return Boolean(this.getEndpoint());
+  },
+
+  updateSyncBadge() {
+    const btn = document.getElementById("btn-open-sync");
+    if (!btn) return;
+    if (!this.isCloudEnabled()) {
+      btn.textContent = "⚪ 本機";
+      btn.title = "目前僅儲存在本機，點此設定三人即時雲端同步";
+    } else if (this.cloudStatus === "syncing") {
+      btn.textContent = "🔄 同步中";
+      btn.title = "正在同步三人最新投票與進度";
+    } else if (this.cloudStatus === "error") {
+      btn.textContent = "🟠 重試";
+      btn.title = "雲端同步暫時失敗，點此檢查或手動同步";
+    } else {
+      btn.textContent = "🟢 同步中";
+      btn.title = "已連線三人即時雲端同步";
+    }
+  },
 
   load() {
     try {
@@ -45,43 +76,99 @@ const SyncStore = {
     } catch (err) {
       console.warn("localStorage load failed:", err);
     }
-    this.pullFromCloud();
+    this.updateSyncBadge();
+    if (this.isCloudEnabled()) {
+      this.pullFromCloud();
+      this.startPolling();
+    }
   },
 
-  save() {
+  saveLocal() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
     } catch (err) {
       console.warn("localStorage save failed:", err);
     }
-    this.pushToCloud();
   },
 
-  async pullFromCloud() {
-    if (!CLOUD_SYNC_CONFIG.enabled || !CLOUD_SYNC_CONFIG.endpointUrl) return;
-    try {
-      const res = await fetch(`${CLOUD_SYNC_CONFIG.endpointUrl}?room=${encodeURIComponent(CLOUD_SYNC_CONFIG.roomId)}`);
-      if (!res.ok) return;
-      const remote = await res.json();
-      if (remote && typeof remote === "object") {
-        this.mergeRemoteState(remote);
-        renderAll();
+  save() {
+    this.saveLocal();
+  },
+
+  startPolling() {
+    if (this.pollTimer) clearInterval(this.pollTimer);
+    if (!this.isCloudEnabled()) return;
+    this.pollTimer = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        this.pullFromCloud(true);
       }
+    }, CLOUD_SYNC_CONFIG.pollIntervalMs || 8000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && this.isCloudEnabled()) {
+        this.pullFromCloud(true);
+      }
+    });
+  },
+
+  applyCloudSnapshot(remote) {
+    if (!remote || typeof remote !== "object") return;
+    if (remote.votes && typeof remote.votes === "object") {
+      this.state.votes = remote.votes;
+    }
+    if (remote.bookings && typeof remote.bookings === "object") {
+      this.state.bookings = remote.bookings;
+    }
+    if (remote.taxChecklist && typeof remote.taxChecklist === "object") {
+      this.state.taxChecklist = remote.taxChecklist;
+    }
+    this.saveLocal();
+  },
+
+  async pullFromCloud(silent = false) {
+    const url = this.getEndpoint();
+    if (!url) return;
+    if (!silent) {
+      this.cloudStatus = "syncing";
+      this.updateSyncBadge();
+    }
+    try {
+      const sep = url.includes("?") ? "&" : "?";
+      const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const remote = await res.json();
+      this.applyCloudSnapshot(remote);
+      this.cloudStatus = "connected";
+      this.updateSyncBadge();
+      if (TRIP) renderAll();
     } catch (err) {
-      console.warn("Cloud pull skipped:", err);
+      console.warn("Cloud pull failed:", err);
+      this.cloudStatus = "error";
+      this.updateSyncBadge();
     }
   },
 
-  async pushToCloud() {
-    if (!CLOUD_SYNC_CONFIG.enabled || !CLOUD_SYNC_CONFIG.endpointUrl) return;
+  async sendCloudOp(payload) {
+    const url = this.getEndpoint();
+    if (!url) return;
+    this.cloudStatus = "syncing";
+    this.updateSyncBadge();
     try {
-      await fetch(CLOUD_SYNC_CONFIG.endpointUrl, {
+      // Use text/plain to avoid CORS preflight OPTIONS with Google Apps Script
+      const res = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ room: CLOUD_SYNC_CONFIG.roomId, state: this.state }),
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const latest = await res.json();
+      this.applyCloudSnapshot(latest);
+      this.cloudStatus = "connected";
+      this.updateSyncBadge();
+      if (TRIP) renderAll();
     } catch (err) {
-      console.warn("Cloud push skipped:", err);
+      console.warn("Cloud push failed:", err);
+      this.cloudStatus = "error";
+      this.updateSyncBadge();
     }
   },
 
@@ -101,7 +188,10 @@ const SyncStore = {
     if (remote.bookings) {
       this.state.bookings = { ...this.state.bookings, ...remote.bookings };
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+    this.saveLocal();
+    if (this.isCloudEnabled()) {
+      this.sendCloudOp({ op: "mergeFull", state: { votes: this.state.votes, bookings: this.state.bookings, taxChecklist: this.state.taxChecklist } });
+    }
   },
 };
 
@@ -167,13 +257,17 @@ function closeModal(id) {
 
 function getVoteInfo(itemId) {
   const v = SyncStore.state.votes[itemId] || { love: [], like: [] };
+  const loveArr = Array.isArray(v.love) ? v.love : [];
+  const likeArr = Array.isArray(v.like) ? v.like : [];
   const me = SyncStore.state.currentTraveler;
   return {
-    loveCount: v.love.length,
-    likeCount: v.like.length,
-    iLoved: v.love.includes(me),
-    iLiked: v.like.includes(me),
-    totalScore: v.love.length * 2 + v.like.length,
+    loveVoters: loveArr,
+    likeVoters: likeArr,
+    loveCount: loveArr.length,
+    likeCount: likeArr.length,
+    iLoved: loveArr.includes(me),
+    iLiked: likeArr.includes(me),
+    totalScore: loveArr.length * 2 + likeArr.length,
   };
 }
 
@@ -191,8 +285,9 @@ function toggleVote(itemId, kind) {
     arr.push(me);
     showToast(`${me} 已投票！`);
   }
-  SyncStore.save();
+  SyncStore.saveLocal();
   renderCategoryViews();
+  SyncStore.sendCloudOp({ op: "toggleVote", itemId, kind, traveler: me });
 }
 
 function matchesCityFilter(itemCity, selected) {
@@ -358,6 +453,13 @@ function renderVoteCard(item, loveLabel, likeLabel) {
       ? `<div class="info-line"><span>💴</span><span class="price-tag num">參考價 ${fmtJpy(item.ref_price_jpy)}（約 ${fmtHkd(item.ref_price_jpy)}）</span></div>`
       : "";
 
+  const voterParts = [];
+  if (v.loveVoters.length) voterParts.push(`❤️ ${v.loveVoters.join("、")}`);
+  if (v.likeVoters.length) voterParts.push(`👍 ${v.likeVoters.join("、")}`);
+  const votersHtml = voterParts.length
+    ? `<div style="margin:-2px 0 8px; font-size:0.74rem; color:var(--ink-secondary); font-weight:600;">🗳️ 已投票：${esc(voterParts.join(" ｜ "))}</div>`
+    : "";
+
   return `
     <article class="place-card">
       <div class="card-badges">
@@ -374,6 +476,7 @@ function renderVoteCard(item, loveLabel, likeLabel) {
         ${priceHtml}
       </div>
       <p class="place-highlights">${esc(item.highlights)}</p>
+      ${votersHtml}
       <div class="card-actions">
         <button type="button" class="btn btn-vote ${v.iLoved ? "voted-love" : ""}" data-vote-id="${esc(item.id)}" data-vote-kind="love">
           ${loveLabel} <span class="vote-cnt">${v.loveCount}</span>
@@ -1117,9 +1220,10 @@ function bindEvents() {
       const id = bToggle.dataset.toggleBooking;
       const next = SyncStore.state.bookings[id] === "booked" ? "pending" : "booked";
       SyncStore.state.bookings[id] = next;
-      SyncStore.save();
+      SyncStore.saveLocal();
       renderBookings();
       showToast(next === "booked" ? "已標記為「已訂位 ✓」" : "已改回「待預約」");
+      SyncStore.sendCloudOp({ op: "setBooking", itemId: id, status: next });
       return;
     }
   });
@@ -1130,9 +1234,10 @@ function bindEvents() {
     if (chk) {
       const id = chk.dataset.toggleTaxCheck;
       SyncStore.state.taxChecklist[id] = chk.checked;
-      SyncStore.save();
+      SyncStore.saveLocal();
       renderTaxFreeGuide();
       showToast(chk.checked ? "已完成退稅準備步驟 ✓" : "已取消勾選");
+      SyncStore.sendCloudOp({ op: "setTaxCheck", stepId: id, checked: chk.checked });
     }
   });
 }
