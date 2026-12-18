@@ -598,7 +598,7 @@
           "item_id": "JP-008",
           "time": "14:35",
           "duration": "90分",
-          "transit": "心齋橋／難波步行逛街（PARCO HANDS、DAISO、3COINS、MUJI、藥妝、OS-070 難波公園；若要補逛梅田搭御堂筋線單程僅 7 分！）",
+          "transit": "心齋橋／難波步行逛街（PARCO HANDS、DAISO、3COINS、MUJI、藥妝；若要補逛梅田搭御堂筋線單程僅 7 分！）",
           "note": "最終採購補貨：足弓鞋墊、富士山抹茶搖搖杯、夾式直髮梳、旅行壓縮神器、花王定型噴霧、藥妝湊退稅"
         },
         {
@@ -620,8 +620,8 @@
           "time": "18:30",
           "duration": "75分",
           "meal_type": "dinner",
-          "transit": "由 Cross Hotel 步行約 10 分至難波中 1-14-12（或搭御堂筋線 心齋橋→難波 2 分＋步行 3 分；飯後搭御堂筋線 2 分回心齋橋）",
-          "note": "⭐ 指定必食晚餐！New Babe 難波店低溫厚切林SPF豬排（週六開至 21:30，建議提前預約！）"
+          "transit": "由 Cross Hotel 步行約 10 分至難波中 1-14-12（或搭御堂筋線 心齋橋→難波 2 分＋步行 3 分；飯後步行 4 分即可順賞難波公園「なんば光旅」冬日燈飾，點燈至 24:00！）",
+          "note": "⭐ 指定必食晚餐！New Babe 難波店低溫厚切林SPF豬排（週六開至 21:30，建議提前預約；吃完順步賞 OS-070 難波公園冬日燈飾！）"
         }
       ]
     },
@@ -4562,12 +4562,12 @@
       "id": "OS-070",
       "city": "大阪",
       "area": "難波・心齋橋",
-      "category": "必買",
-      "name_zh_en": "難波公園 (Namba Parks / なんばパークス)",
-      "name_jp": "なんばパークス",
+      "category": "必去",
+      "name_zh_en": "難波公園 冬日燈飾「なんば光旅」 (Namba Parks Illumination)",
+      "name_jp": "なんばパークス（なんば光旅 イルミネーション）",
       "nearest_station": "南海電鐵「難波站」中央口／南口直結（步行約1分）；Osaka Metro「難波站」步行約5分",
-      "opening_hours": "商店 11:00–21:00；餐廳 11:00–23:00",
-      "closed_days": "不定休（2027年1月中旬正常營業）",
+      "opening_hours": "冬日燈飾點燈 17:00–24:00（免費觀賞）；商場商店 11:00–21:00／餐廳 11:00–23:00",
+      "closed_days": "燈飾期間 2026/11/13–2027/2/14 每日點燈（1 月中旬全程免費賞燈！）",
       "reservation_required": "否",
       "booking_tier": "none",
       "booking_window": "",
@@ -4575,7 +4575,7 @@
       "booking_ref": "",
       "booking_summary": "",
       "must_eat_locked": false,
-      "highlights": "南海難波站直結的開放式空中花園大型商場，集結日系選品服飾（BEAMS、JOURNAL STANDARD、niko and...）、生活雜貨、戶外品牌及高CP值餐廳，Day 8 逛難波或 Day 9 搭 Rapi:t 前都很順路。",
+      "highlights": "✨【必看冬季限定燈飾】第 15 屆「なんば光旅（Namba Hikarino Tabi）」約 100 萬球 LED 免費夢幻燈海！必拍 2F 巨型「光之瀑布（光の滝）」、8F 圓形劇場與階梯式空中花園 Parks Garden；每日 17:00–24:00 點燈，距離 Day 8 晚餐 New Babe 難波店步行僅約 4–5 分鐘，飯後散步賞燈超浪漫！",
       "maps_url": "https://maps.app.goo.gl/aV7CdQSEjE16APR36",
       "sources": "google map link 12.18 新增",
       "needs_confirmation": false,
@@ -4587,7 +4587,7 @@
       "buyers": [
         "共用"
       ],
-      "ref_price_jpy": 6000
+      "ref_price_jpy": 0
     },
     {
       "id": "OS-071",
