@@ -600,11 +600,11 @@
       "day": 8,
       "date": "1/23 (六)",
       "city": "大阪",
-      "title": "木津市場早市 → 12:00 兵分兩路（✅熟成鮨 利他 ／ Yoyo JOJO CAFE）→ 心齋橋＆難波最後採購 → New Babe 炸豬排",
+      "title": "木津市場早市 → 12:00 兵分兩路（✅熟成鮨 利他 ／ Yoyo JOJO）→ 採購・New Babe → 難波公園冬日燈飾",
       "hotel_id": "HOTEL-3",
-      "transport_memo": "早上由住一步行 7 分至心齋橋搭 **Osaka Metro 御堂筋線（心齋橋→大國町，約 4 分）**逛木津市場 → 返心齋橋掃 MooKEN 泡芙 → **12:00 兵分兩路**：Kelly & Tiffany 步行 7 分往西心齋橋吃 **✅ 已訂位「熟成鮨 利他」Omakase**；Yoyo 步行 3 分進 **心齋橋 PARCO「JoJo Animation CAFE & POP UP」** → 14:00 三人會合掃可麗露＆最後退稅採購（含難波公園；補逛梅田搭御堂筋線僅 7 分！）＋喝 OBRA 抹茶 → 18:30 難波吃「New Babe 炸豬排」！",
+      "transport_memo": "早上由住一步行 7 分至心齋橋搭 **Osaka Metro 御堂筋線（心齋橋→大國町，約 4 分）**逛木津市場 → 返心齋橋掃 MooKEN 泡芙 → **12:00 兵分兩路**：Kelly & Tiffany 步行 7 分往西心齋橋吃 **✅ 已訂位「熟成鮨 利他」Omakase**；Yoyo 步行 3 分進 **心齋橋 PARCO「JoJo Animation CAFE & POP UP」** → 14:00 三人會合掃可麗露＆最後退稅採購（補逛梅田搭御堂筋線僅 7 分！）＋喝 OBRA 抹茶 → 18:30 難波吃「New Babe 炸豬排」→ **20:00 步行 4 分壓軸免費賞「難波公園 なんば光旅」百萬球冬日燈飾**，再搭御堂筋線（2 分）回住一打包！",
       "ticket_tip": "✅ 12:00「熟成鮨 利他（ID：SPCGRA｜Kelly & Tiffany 2位）」已訂位！Yoyo 記得預訂心齋橋 PARCO「JoJo Animation CAFE」12:00 場次；木津市場週六確定開市（僅收現金）；OBRA 週六營業！",
-      "alert": "今晚請核對 Visit Japan Web 退稅紀錄與各退稅平台綁卡狀態！晚餐「New Babe 難波店（18:30）」建議提前預約。",
+      "alert": "今晚請核對 Visit Japan Web 退稅紀錄與各退稅平台綁卡狀態！晚餐「New Babe 難波店（18:30）」建議提前預約；難波公園冬日燈飾亮燈至 24:00，吃完飯散步去剛剛好！",
       "stops": [
         {
           "item_id": "OS-001",
@@ -680,9 +680,17 @@
           "time": "18:30",
           "duration": "75分",
           "meal_type": "dinner",
-          "transit": "由 Cross Hotel 步行約 10 分至難波中 1-14-12（或搭御堂筋線 心齋橋→難波 2 分＋步行 3 分；飯後步行 4 分即可順賞難波公園「なんば光旅」冬日燈飾，點燈至 24:00！）",
-          "note": "⭐ 指定必食晚餐！New Babe 難波店低溫厚切林SPF豬排（週六開至 21:30，建議提前預約；吃完順步賞 OS-070 難波公園冬日燈飾！）",
+          "transit": "由 Cross Hotel 步行約 10 分至難波中 1-14-12（或搭御堂筋線 心齋橋→難波 2 分＋步行 3 分）",
+          "note": "⭐ 指定必食晚餐！New Babe 難波店低溫厚切林SPF豬排（週六開至 21:30，建議提前預約！）",
           "card_title": "晚餐-炸豬扒：New Babe 難波店"
+        },
+        {
+          "item_id": "OS-070",
+          "time": "20:00",
+          "duration": "50分",
+          "transit": "由 New Babe 難波店步行僅約 4 分直達難波公園（賞完燈步 4 分至難波站搭御堂筋線 1 站至心齋橋 2 分＋步行 7 分回住一）",
+          "note": "✨ 大阪最後一晚壓軸收尾！免費漫步「なんば光旅」百萬球冬日燈海，必拍 2F 光之瀑布＆8F 空中花園（點燈至 24:00）！",
+          "card_title": "夜景-冬日燈飾：難波公園「なんば光旅」"
         }
       ]
     },
@@ -4643,9 +4651,9 @@
       "needs_confirmation": false,
       "lat": 34.6616,
       "lng": 135.5019,
-      "scheduled_day": null,
-      "scheduled_time": null,
-      "in_backup_pool": true,
+      "scheduled_day": 8,
+      "scheduled_time": "20:00",
+      "in_backup_pool": false,
       "buyers": [
         "共用"
       ],
