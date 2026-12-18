@@ -156,9 +156,55 @@
         <div id="filter-booking-tier" class="chip-row" style="margin-bottom: 10px;"></div>
         <div id="list-bookings"></div>
       </section>
+
+      <!-- 7. 實用旅行日文 🗣️ -->
+      <section id="tab-japanese" class="tab-view" aria-label="實用旅行日文">
+        <div class="section-head">
+          <h2>實用旅行日文 🗣️</h2>
+          <span id="count-jp-phrases" class="section-count"></span>
+        </div>
+
+        <!-- Collapsible Quick Cheat Sheet: People (3位) & Portions (1-4個) -->
+        <details class="memo-card jp-cheat-card">
+          <summary class="memo-summary">
+            <span>🔢 速查卡：人數（3位）＆ 份數（1～4個）發音</span>
+            <span class="memo-chevron">⌄</span>
+          </summary>
+          <div class="memo-body">
+            <div class="jp-cheat-grid">
+              <div class="jp-cheat-box">
+                <div class="jp-cheat-title is-dining">👥 餐廳報人數</div>
+                <div class="jp-cheat-row"><span>1 位</span><strong>一人 <span>hitori</span></strong></div>
+                <div class="jp-cheat-row"><span>2 位</span><strong>二人 <span>futari</span></strong></div>
+                <div class="jp-cheat-row is-highlight-dining"><span>★ 3 位</span><strong>三人 <span>sannin</span></strong></div>
+                <div class="jp-cheat-row"><span>4 位</span><strong>四人 <span>yonin</span></strong></div>
+              </div>
+              <div class="jp-cheat-box">
+                <div class="jp-cheat-title is-shopping">🍽️ 點餐報份數</div>
+                <div class="jp-cheat-row"><span>1 個</span><strong>一つ <span>hitotsu</span></strong></div>
+                <div class="jp-cheat-row"><span>2 個</span><strong>二つ <span>futatsu</span></strong></div>
+                <div class="jp-cheat-row is-highlight-shopping"><span>★ 3 個</span><strong>三つ <span>mittsu</span></strong></div>
+                <div class="jp-cheat-row"><span>4 個</span><strong>四つ <span>yottsu</span></strong></div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="filter-bar">
+          <input id="search-japanese" class="search-input" type="search" placeholder="🔍 搜尋中文情境：試色、合照、退稅、3位、月台、寄放行李…" />
+          <div id="filter-jp-cat" class="chip-row"></div>
+        </div>
+
+        <div class="cat-list-bar">
+          <span class="cat-list-hint">點擊卡片展開日文原句 ＆ 羅馬拼音</span>
+          <button type="button" id="btn-toggle-all-jp" class="btn-toggle-all">展開全部</button>
+        </div>
+
+        <div id="list-japanese"></div>
+      </section>
     </main>
 
-    <!-- Fixed Bottom 6-Tab Navigation -->
+    <!-- Fixed Bottom 7-Tab Navigation -->
     <nav class="bottom-nav" aria-label="主導覽列">
       <button type="button" class="nav-btn active" data-tab="tab-itinerary">
         <span class="nav-icon">🗓️</span>
@@ -184,20 +230,26 @@
         <span class="nav-icon">🗺️</span>
         <span>地圖</span>
       </button>
+      <button type="button" class="nav-btn" data-tab="tab-japanese">
+        <span class="nav-icon">🗣️</span>
+        <span>日文</span>
+      </button>
     </nav>
   </div>
 
-  <!-- Show-to-Staff Big Japanese Name Modal -->
+  <!-- Show-to-Staff Big Japanese Name / Phrase Modal -->
   <div id="modal-staff" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="staff-modal-title">
     <div class="modal-sheet">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong id="staff-modal-title" style="font-size:0.9rem; color:var(--ink-secondary);">🗣️ 出示給店員看（日文原名）</strong>
+        <strong id="staff-modal-title" style="font-size:0.9rem; color:var(--ink-secondary);">🗣️ 直接出示手機給店員看</strong>
         <button type="button" class="btn-mini" data-close-modal="modal-staff">關閉 ✕</button>
       </div>
       <div id="staff-jp-text" class="staff-jp-big"></div>
+      <div id="staff-romaji-sub" class="staff-romaji-pill" style="display:none;"></div>
       <p id="staff-zh-sub" style="margin:0 0 12px; font-size:0.84rem; color:var(--ink-secondary); text-align:center;"></p>
       <div class="card-actions">
-        <button type="button" id="btn-copy-jp" class="btn btn-maps">📋 複製日文名稱</button>
+        <button type="button" id="btn-speak-jp" class="btn btn-maps" style="flex:1;">🔊 播放日文發音</button>
+        <button type="button" id="btn-copy-jp" class="btn btn-outline" style="flex:1;">📋 複製日文</button>
       </div>
     </div>
   </div>

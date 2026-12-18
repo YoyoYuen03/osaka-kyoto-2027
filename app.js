@@ -292,6 +292,8 @@ let uiState = {
   taxPlatform: "all",
   map: { day: "all", cat: "全部" },
   bookingTier: "全部",
+  japanese: { cat: "all", q: "" },
+  openJpCards: new Set(),
 };
 
 let leafletMap = null;
@@ -326,9 +328,36 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
 }
 
-function openStaffModal(jpName, zhName) {
+function speakJapanese(text) {
+  if (!("speechSynthesis" in window)) {
+    showToast("此裝置瀏覽器不支援語音朗讀");
+    return;
+  }
+  const clean = String(text || "")
+    .replace(/（〇〇）|〇〇/g, "これ")
+    .replace(/（／[^）]+）/g, "");
+  if (!clean.trim()) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.lang = "ja-JP";
+  utter.rate = 0.9;
+  window.speechSynthesis.speak(utter);
+  showToast("🔊 正在播放日文發音…");
+}
+
+function openStaffModal(jpName, zhName, romaji = "") {
   document.getElementById("staff-jp-text").textContent = jpName || zhName;
-  document.getElementById("staff-zh-sub").textContent = zhName || "";
+  const romajiEl = document.getElementById("staff-romaji-sub");
+  if (romajiEl) {
+    if (romaji) {
+      romajiEl.textContent = romaji;
+      romajiEl.style.display = "block";
+    } else {
+      romajiEl.textContent = "";
+      romajiEl.style.display = "none";
+    }
+  }
+  document.getElementById("staff-zh-sub").textContent = zhName ? `中文：${zhName}` : "";
   document.getElementById("modal-staff").classList.add("open");
 }
 
@@ -1186,6 +1215,648 @@ function renderBookings() {
 }
 
 // --------------------------------------------------------------------------
+// 7. Render: 實用旅行日文 🗣️ (64 Curated Phrases Across 6 Categories)
+// --------------------------------------------------------------------------
+const JP_CATEGORIES = [
+  { id: "all",      label: "全部",       icon: "✨" },
+  { id: "transit",  label: "搭車交通",   icon: "🚇" },
+  { id: "dining",   label: "餐廳點餐",   icon: "🍽️" },
+  { id: "shopping", label: "購物退稅",   icon: "🛍️" },
+  { id: "beauty",   label: "美妝香氛",   icon: "💄" },
+  { id: "photo",    label: "拍照打卡",   icon: "📸" },
+  { id: "general",  label: "飯店＆萬用", icon: "🏨" },
+];
+
+const JP_CAT_META = {
+  transit:  { badge: "🚇 搭車交通", badgeClass: "badge-jp-transit",  cardClass: "jp-cat-transit" },
+  dining:   { badge: "🍽️ 餐廳點餐", badgeClass: "badge-jp-dining",   cardClass: "jp-cat-dining" },
+  shopping: { badge: "🛍️ 購物退稅", badgeClass: "badge-jp-shopping", cardClass: "jp-cat-shopping" },
+  beauty:   { badge: "💄 美妝香氛", badgeClass: "badge-jp-beauty",   cardClass: "jp-cat-beauty" },
+  photo:    { badge: "📸 拍照打卡", badgeClass: "badge-jp-photo",    cardClass: "jp-cat-photo" },
+  general:  { badge: "🏨 飯店＆萬用", badgeClass: "badge-jp-general", cardClass: "jp-cat-general" },
+};
+
+const JP_PHRASES = [
+  // 🚇 搭車交通 (12)
+  {
+    id: "tr-01", cat: "transit", hot: true,
+    zh: "請問這班電車有到（〇〇）嗎？",
+    jp: "この電車は（〇〇）に行きますか？",
+    kana: "この でんしゃ は （〇〇） に いきますか？",
+    romaji: "Kono densha wa (__) ni ikimasu ka?",
+    tip: "可直接指著手機地圖上的日文站名（如 京都 / 梅田 / 難波 / 関西空港）給站務員或乘客看！"
+  },
+  {
+    id: "tr-02", cat: "transit", hot: true,
+    zh: "請問往（〇〇）要在幾號月台搭車？",
+    jp: "（〇〇）行きは何番ホームですか？",
+    kana: "（〇〇） ゆき は なんばん ホーム ですか？",
+    romaji: "(__)-yuki wa nanban hōmu desu ka?",
+    tip: "在京都站、大阪站（梅田）等大站超實用，月台編號說「〇番線 / 〇番ホーム」。"
+  },
+  {
+    id: "tr-03", cat: "transit", hot: false,
+    zh: "請問需要轉車嗎？",
+    jp: "乗り換えは必要ですか？",
+    kana: "のりかえ は ひつよう ですか？",
+    romaji: "Norikae wa hitsuyō desu ka?",
+    tip: "若對方回「はい (Hai)」代表要轉車，「いいえ、直通です」代表直達免轉車。"
+  },
+  {
+    id: "tr-04", cat: "transit", hot: true,
+    zh: "請問搭這班車需要另外買「特急券」嗎？",
+    jp: "これは特急券が必要ですか？",
+    kana: "これ は とっきゅうけん が ひつよう ですか？",
+    romaji: "Kore wa tokkyūken ga hitsuyō desu ka?",
+    tip: "搭 JR HARUKA、南海 Rapi:t 時要特急券；阪急特急・京阪特急通常免加價，不確定時問這句最安心！"
+  },
+  {
+    id: "tr-05", cat: "transit", hot: false,
+    zh: "請問（〇〇）出口怎麼走？",
+    jp: "（〇〇）出口はどちらですか？",
+    kana: "（〇〇） でぐち は どちら ですか？",
+    romaji: "(__) deguchi wa dochira desu ka?",
+    tip: "大阪梅田地下街像迷宮，問出口方向可省超多冤枉路。"
+  },
+  {
+    id: "tr-06", cat: "transit", hot: false,
+    zh: "請問可以使用 ICOCA / Suica 嗎？",
+    jp: "ICOCA（スイカ）は使えますか？",
+    kana: "イコカ（スイカ） は つかえますか？",
+    romaji: "ICOCA (Suika) wa tsukaemasu ka?",
+    tip: "關西地鐵、JR、巴士、超商幾乎全面通用（勝尾寺直達巴士僅收交通卡或信用卡，不收現金）。"
+  },
+  {
+    id: "tr-07", cat: "transit", hot: false,
+    zh: "請問哪裡可以幫 IC 卡儲值（加值）？",
+    jp: "ICカードのチャージはどこでできますか？",
+    kana: "ICカード の チャージ は どこで できますか？",
+    romaji: "IC kādo no chāji wa doko de dekimasu ka?",
+    tip: "站內售票機、精算機或 7-11 ATM 皆可現金儲值；Apple Pay ICOCA/Suica 可直接手機刷卡加值。"
+  },
+  {
+    id: "tr-08", cat: "transit", hot: true,
+    zh: "請問往「勝尾寺」的巴士乘車處在哪裡？",
+    jp: "勝尾寺行きのバス乗り場はどこですか？",
+    kana: "かつおうじ ゆき の バス のりば は どこですか？",
+    romaji: "Katsuōji-yuki no basu noriba wa doko desu ka?",
+    tip: "Day 7 專用！在「箕面萱野站」北剪票口出站往 8 號乘車處（8番のりば）。"
+  },
+  {
+    id: "tr-09", cat: "transit", hot: false,
+    zh: "請問大型行李寄物櫃在哪裡？",
+    jp: "大きいコインロッカーはどこですか？",
+    kana: "おおきい コインロッカー は どこですか？",
+    romaji: "Ōkii koin rokkā wa doko desu ka?",
+    tip: "28–29 吋行李箱通常要找「特大 / 大型」格（約 ¥700–¥900）。"
+  },
+  {
+    id: "tr-10", cat: "transit", hot: false,
+    zh: "請問電梯在哪裡？（拖大行李時）",
+    jp: "エレベーターはどこですか？",
+    kana: "エレベーター は どこですか？",
+    romaji: "Erebētā wa doko desu ka?",
+    tip: "心齋橋站、京都站轉車拖行李必問，不用扛行李爬長樓梯。"
+  },
+  {
+    id: "tr-11", cat: "transit", hot: false,
+    zh: "不好意思，閘門刷不過，可以幫忙看一下嗎？",
+    jp: "すみません、改札が通れませんでした。見ていただけますか？",
+    kana: "すみません、かいさつ が とおれませんでした。みて いただけますか？",
+    romaji: "Sumimasen, kaisatsu ga tōremasen deshita. Mite itadakemasu ka?",
+    tip: "IC 卡餘額不足或上一次沒刷成功時，走人工改札口出示這句給站員即可迅速處理。"
+  },
+  {
+    id: "tr-12", cat: "transit", hot: false,
+    zh: "請問最後一班電車是幾點？",
+    jp: "終電は何時ですか？",
+    kana: "しゅうでん は なんじ ですか？",
+    romaji: "Shūden wa nanji desu ka?",
+    tip: "吃北新地宵夜或吉次牛舌宵夜時，注意大阪地鐵末班車多在 23:45–00:10 左右。"
+  },
+
+  // 🍽️ 餐廳點餐 (14)
+  {
+    id: "dn-01", cat: "dining", hot: true,
+    zh: "不好意思，我們一共 3 位（沒有預約）。",
+    jp: "すみません、3人です。予約していません。",
+    kana: "すみません、さんにん です。よやく していません。",
+    romaji: "Sumimasen, sannin desu. Yoyaku shite imasen.",
+    tip: "若只有 2 位（如 Day 8 熟成鮨 利他）改說「2人です (Futari desu)」。"
+  },
+  {
+    id: "dn-02", cat: "dining", hot: true,
+    zh: "我有預約，預約的名字是 〇〇。",
+    jp: "予約しています。名前は（〇〇）です。",
+    kana: "よやく しています。なまえ は （〇〇） です。",
+    romaji: "Yoyaku shite imasu. Namae wa (__) desu.",
+    tip: "去吾一 堂山店、熟成鮨 利他、モリタ屋、燒肉 Ushigoro 時，搭配預約確認畫面出示最順暢！"
+  },
+  {
+    id: "dn-03", cat: "dining", hot: false,
+    zh: "請問現在大概需要等多久？",
+    jp: "どのくらい待ちますか？",
+    kana: "どのくらい まちますか？",
+    romaji: "Dono kurai machimasu ka?",
+    tip: "排隊名店（如千房、AFURI、鴨拉麵、Afternoon Tea）評估候位時間超好用。"
+  },
+  {
+    id: "dn-04", cat: "dining", hot: true,
+    zh: "請問有中文或英文菜單嗎？",
+    jp: "中国語か英語のメニューはありますか？",
+    kana: "ちゅうごくご か えいご の メニュー は ありますか？",
+    romaji: "Chūgokugo ka eigo no menyū wa arimasu ka?",
+    tip: "若沒有外語菜單，可請店員推薦或用手機相機即時翻譯。"
+  },
+  {
+    id: "dn-05", cat: "dining", hot: true,
+    zh: "不好意思，我們要點餐！",
+    jp: "すみません、注文をお願いします。",
+    kana: "すみません、ちゅうもん を おねがいします。",
+    romaji: "Sumimasen, chūmon o onegaishimasu.",
+    tip: "舉起手並微笑說這句，日本店員立刻就會過來。"
+  },
+  {
+    id: "dn-06", cat: "dining", hot: true,
+    zh: "我要這個，一份／兩份／三份。",
+    jp: "これを一つ／二つ／三つお願いします。",
+    kana: "これ を ひとつ／ふたつ／みっつ おねがいします。",
+    romaji: "Kore o hitotsu / futatsu / mittsu onegaishimasu.",
+    tip: "指著菜單圖片直接唸，零日文基礎也能 100% 精準點餐！"
+  },
+  {
+    id: "dn-07", cat: "dining", hot: false,
+    zh: "請問店裡最推薦哪一道？",
+    jp: "おすすめはどれですか？",
+    kana: "おすすめ は どれ ですか？",
+    romaji: "Osusume wa dore desu ka?",
+    tip: "在居酒屋、燒鳥店、抹茶甜點店不知道點什麼時必問！"
+  },
+  {
+    id: "dn-08", cat: "dining", hot: false,
+    zh: "不好意思，我們想再加點。",
+    jp: "すみません、追加注文をお願いします。",
+    kana: "すみません、ついか ちゅうもん を おねがいします。",
+    romaji: "Sumimasen, tsuika chūmon o onegaishimasu.",
+    tip: "燒肉、關東煮、居酒屋中途追加肉盤或飲料時使用。"
+  },
+  {
+    id: "dn-09", cat: "dining", hot: false,
+    zh: "我不吃（〇〇），可以不要加嗎？",
+    jp: "（〇〇）が苦手なので、抜いてもらえますか？",
+    kana: "（〇〇） が にがて なので、ぬいて もらえますか？",
+    romaji: "(__) ga nigate na node, nuite moraemasu ka?",
+    tip: "常見替換詞：生食＝生もの (namamono)｜蔥＝ネギ (negi)｜香菜＝パクチー (pakuchī)｜芥末＝わさび (wasabi)。"
+  },
+  {
+    id: "dn-10", cat: "dining", hot: false,
+    zh: "麻煩給我水（／飲料去冰）。",
+    jp: "お水をお願いします。（／氷なしでお願いします。）",
+    kana: "おみず を おねがいします。（／こおり なし で おねがいします。）",
+    romaji: "Omizu o onegaishimasu. (/ Kōri nashi de onegaishimasu.)",
+    tip: "冬天去日本餐廳常給滿滿冰塊，想少冰或去冰說「氷なし (Kōri nashi)」很管用。"
+  },
+  {
+    id: "dn-11", cat: "dining", hot: false,
+    zh: "請問可以外帶嗎？",
+    jp: "持ち帰りできますか？",
+    kana: "もちかえり できますか？",
+    romaji: "Mochikaeri dekimasu ka?",
+    tip: "咖啡廳、麵包店、甜點店（如 ÉCHIRÉ、MIGNON、抹茶店）常用，外帶消費稅是 8%！"
+  },
+  {
+    id: "dn-12", cat: "dining", hot: true,
+    zh: "麻煩結帳！",
+    jp: "お会計をお願いします。",
+    kana: "おかいけい を おねがいします。",
+    romaji: "Okaikei o onegaishimasu.",
+    tip: "也可雙手食指交叉比一個「✕」手勢，日本服務生馬上秒懂。"
+  },
+  {
+    id: "dn-13", cat: "dining", hot: true,
+    zh: "請問可以刷信用卡嗎？",
+    jp: "クレジットカードは使えますか？",
+    kana: "クレジットカード は つかえますか？",
+    romaji: "Kurejitto kādo wa tsukaemasu ka?",
+    tip: "⚠️ 提醒：吾一 堂山店、部分拉麵/小店可能偏好現金或僅收現金，進店前或結帳前可先確認。"
+  },
+  {
+    id: "dn-14", cat: "dining", hot: false,
+    zh: "謝謝招待，非常好食！",
+    jp: "ごちそうさまでした！とても美味しかったです。",
+    kana: "ごちそうさまでした！とても おいしかったです。",
+    romaji: "Gochisōsama deshita! Totemo oishikatta desu.",
+    tip: "離開餐廳前跟主廚或店員說這句，對方一定會超開心！"
+  },
+
+  // 🛍️ 購物退稅 (12)
+  {
+    id: "sh-01", cat: "shopping", hot: true,
+    zh: "請問這個多少錢？（有含稅嗎？）",
+    jp: "これはいくらですか？税込ですか？",
+    kana: "これ は いくら ですか？ぜいこみ ですか？",
+    romaji: "Kore wa ikura desu ka? Zeikomi desu ka?",
+    tip: "税込 (zeikomi)＝含稅價；税抜 (zeinuki)＝未稅價（退稅門檻為未稅滿 ¥5,000）。"
+  },
+  {
+    id: "sh-02", cat: "shopping", hot: true,
+    zh: "我在找這個商品，請問還有貨嗎？（出示圖片）",
+    jp: "これを探しています。在庫はありますか？",
+    kana: "これ を さがしています。ざいこ は ありますか？",
+    romaji: "Kore o sagashite imasu. Zaiko wa arimasu ka?",
+    tip: "買藥妝、POLÈNE、Dior 新唇蜜、track 護髮油、3COINS 時，搭配「必買」分頁圖片出示超省時！"
+  },
+  {
+    id: "sh-03", cat: "shopping", hot: false,
+    zh: "請問有全新未拆封的嗎？",
+    jp: "新しいものはありますか？",
+    kana: "あたらしい もの は ありますか？",
+    romaji: "Atarashii mono wa arimasu ka?",
+    tip: "買包包（POLÈNE）、鞋子（Alpen）、美妝或伴手禮時避免拿到展示品。"
+  },
+  {
+    id: "sh-04", cat: "shopping", hot: false,
+    zh: "請問有其他顏色／其他尺寸嗎？",
+    jp: "他の色／他のサイズはありますか？",
+    kana: "ほかの いろ／ほかの サイズ は ありますか？",
+    romaji: "Hoka no iro / Hoka no saizu wa arimasu ka?",
+    tip: "想問大一號說「もう少し大きいサイズ (Mō sukoshi ōkii saizu)」，小一號說「小さいサイズ (chiisai saizu)」。"
+  },
+  {
+    id: "sh-05", cat: "shopping", hot: false,
+    zh: "請問可以試穿嗎？",
+    jp: "試着してもいいですか？",
+    kana: "しちゃく しても いいですか？",
+    romaji: "Shichaku shite mo ii desu ka?",
+    tip: "日本試穿間通常要先脫鞋才能進去，女生穿套頭衣時店員會提供臉罩（フェイスカバー）。"
+  },
+  {
+    id: "sh-06", cat: "shopping", hot: true,
+    zh: "請問這間店可以辦理免稅（退稅）嗎？",
+    jp: "免税はできますか？",
+    kana: "めんぜい は できますか？",
+    romaji: "Menzei wa dekimasu ka?",
+    tip: "2027 年適用日本退稅新制（先付含稅價、機場出境退稅），結帳前務必主動出示護照登記！"
+  },
+  {
+    id: "sh-07", cat: "shopping", hot: true,
+    zh: "我要辦理退稅，請問免稅櫃台在哪裡？",
+    jp: "免税の手続きをしたいです。免税カウンターはどこですか？",
+    kana: "めんぜい の てつづき を したいです。めんぜい カウンター は どこですか？",
+    romaji: "Menzei no tetsuzuki o shitai desu. Menzei kauntā wa doko desu ka?",
+    tip: "阪急梅田、大丸心齋橋、心齋橋 PARCO、LUCUA 皆需前往指定樓層免稅櫃台辦理。"
+  },
+  {
+    id: "sh-08", cat: "shopping", hot: true,
+    zh: "我們想分開結帳（各自付款）。",
+    jp: "別々にお会計をお願いします。",
+    kana: "べつべつ に おかいけい を おねがいします。",
+    romaji: "Betsubetsu ni okaikei o onegaishimasu.",
+    tip: "三人同行一起逛藥妝、超商或選物店，要分開刷卡或各自計算退稅時超實用！"
+  },
+  {
+    id: "sh-09", cat: "shopping", hot: false,
+    zh: "麻煩給我袋子。（／不用袋子，謝謝。）",
+    jp: "袋をお願いします。（／袋は大丈夫です。）",
+    kana: "ふくろ を おねがいします。（／ふくろ は だいじょうぶ です。）",
+    romaji: "Fukuro o onegaishimasu. (/ Fukuro wa daijōbu desu.)",
+    tip: "日本店員結帳幾乎都會問「袋はご利用ですか？」，要袋子說前半句，自備環保袋說後半句！"
+  },
+  {
+    id: "sh-10", cat: "shopping", hot: false,
+    zh: "這是要送人的，可以幫忙禮物包裝嗎？",
+    jp: "プレゼント用なので、ラッピングをお願いできますか？",
+    kana: "プレゼント よう なので、ラッピング を おねがい できますか？",
+    romaji: "Purezento-yō na node, rappingu o onegai dekimasu ka?",
+    tip: "百貨專櫃買香水（SHIRO）、護髮油（track）或伴手禮時很常用，部分店家免費包裝。"
+  },
+  {
+    id: "sh-11", cat: "shopping", hot: false,
+    zh: "請給我收據（發票）。",
+    jp: "レシートをいただけますか？",
+    kana: "レシート を いただけますか？",
+    romaji: "Reshīto o itadakemasu ka?",
+    tip: "退稅與三人分帳記帳都需要保留收據，主動索取最保險。"
+  },
+  {
+    id: "sh-12", cat: "shopping", hot: false,
+    zh: "我只是先看看，謝謝！（禮貌婉拒推銷）",
+    jp: "見ているだけです。ありがとうございます。",
+    kana: "みている だけ です。ありがとうございます。",
+    romaji: "Mite iru dake desu. Arigatō gozaimasu.",
+    tip: "逛服飾店或專櫃時，店員熱情上前招呼但想自己逛時，微笑說這句最有禮貌。"
+  },
+
+  // 💄 美妝香氛 (10)
+  {
+    id: "bt-01", cat: "beauty", hot: true,
+    zh: "請問這個可以試色／試用嗎？",
+    jp: "こちら、試してもいいですか？",
+    kana: "こちら、ためしても いいですか？",
+    romaji: "Kochira, tameshite mo ii desu ka?",
+    tip: "試唇蜜（Dior 2027 新唇蜜）、香水（SHIRO／FRAG.）、護髮油（track）皆適用；問有沒有試用品可說「テスターはありますか？(Tesutā wa arimasu ka?)」。"
+  },
+  {
+    id: "bt-02", cat: "beauty", hot: true,
+    zh: "請問最受歡迎的色號／香味是哪一款？",
+    jp: "一番人気の色／香りはどれですか？",
+    kana: "いちばん にんき の いろ／かおり は どれですか？",
+    romaji: "Ichiban ninki no iro / kaori wa dore desu ka?",
+    tip: "買 SHIRO 香水、track 護髮油（No.1 / No.2 / No.3）、Dior 唇蜜不知道選哪一款時超實用！"
+  },
+  {
+    id: "bt-03", cat: "beauty", hot: true,
+    zh: "請問這個色號還有貨嗎？（指著試用品或照片）",
+    jp: "この色の在庫はありますか？",
+    kana: "この いろ の ざいこ は ありますか？",
+    romaji: "Kono iro no zaiko wa arimasu ka?",
+    tip: "熱門色號或季節限定常缺貨，直接指著手機截圖或試用品色號問櫃姐最準確。"
+  },
+  {
+    id: "bt-04", cat: "beauty", hot: false,
+    zh: "可以幫我試在手上嗎？",
+    jp: "手に試してもらえますか？",
+    kana: "て に ためして もらえますか？",
+    romaji: "Te ni tameshite moraemasu ka?",
+    tip: "逛阪急梅田或大丸心齋橋專櫃時不想卸妝試臉上，請櫃姐試在手背上最方便！"
+  },
+  {
+    id: "bt-05", cat: "beauty", hot: false,
+    zh: "請問有比較自然／顯白的色號嗎？",
+    jp: "もう少し自然な色／明るい色はありますか？",
+    kana: "もう すこし しぜん な いろ／あかるい いろ は ありますか？",
+    romaji: "Mō sukoshi shizen na iro / akarui iro wa arimasu ka?",
+    tip: "想看偏粉嫩可說「ピンク系 (pinku-kei)」，偏珊瑚橘可說「コーラル系 (kōraru-kei)」。"
+  },
+  {
+    id: "bt-06", cat: "beauty", hot: false,
+    zh: "我是乾肌／油肌／敏感肌，請問推薦哪一款？",
+    jp: "乾燥肌／脂性肌／敏感肌なのですが、おすすめはありますか？",
+    kana: "かんそうはだ／しせいはだ／びんかんはだ なのですが、おすすめ は ありますか？",
+    romaji: "Kansōhada / Shiseihada / Binkanhada na no desu ga, osusume wa arimasu ka?",
+    tip: "1 月日本冬天非常乾燥！逛藥妝店或專櫃挑選保濕精華、面霜或面膜時超好用。"
+  },
+  {
+    id: "bt-07", cat: "beauty", hot: false,
+    zh: "請問這瓶香水可以給我試香紙嗎？",
+    jp: "ムエット（試香紙）をいただけますか？",
+    kana: "ムエット（しこうし） を いただけますか？",
+    romaji: "Muetto (shikōshi) o itadakemasu ka?",
+    tip: "在 SHIRO（LUCUA 1100）或 PLAZA 試聞多種香水／香氛油時，拿試香紙慢慢感受中後調最準！"
+  },
+  {
+    id: "bt-08", cat: "beauty", hot: true,
+    zh: "請問這是日本限定／期間限定款嗎？",
+    jp: "これは日本限定／期間限定ですか？",
+    kana: "これ は にほん げんてい／きかん げんてい ですか？",
+    romaji: "Kore wa Nihon gentei / kikan gentei desu ka?",
+    tip: "確認是不是日本限定色或冬季限量包裝，看到限定款就不用猶豫啦！"
+  },
+  {
+    id: "bt-09", cat: "beauty", hot: false,
+    zh: "請問有提供試用包／小樣嗎？",
+    jp: "サンプルはありますか？",
+    kana: "サンプル は ありますか？",
+    romaji: "Sanpuru wa arimasu ka?",
+    tip: "猶豫粉底液色號或保養品會不會過敏時，可以禮貌詢問日本專櫃有沒有小樣可試用。"
+  },
+  {
+    id: "bt-10", cat: "beauty", hot: false,
+    zh: "請問有賣補充裝／替換芯嗎？",
+    jp: "詰め替え用（レフィル）はありますか？",
+    kana: "つめかえよう（レフィル） は ありますか？",
+    romaji: "Tsumekaeyō (refiru) wa arimasu ka?",
+    tip: "買專櫃粉餅、氣墊、洗護髮品或保養品時，買補充裝更便宜也更省行李重量！"
+  },
+
+  // 📸 拍照打卡 (8)
+  {
+    id: "ph-01", cat: "photo", hot: true,
+    zh: "不好意思，可以幫我們三個人拍張合照嗎？",
+    jp: "すみません、3人の写真を撮っていただけますか？",
+    kana: "すみません、さんにん の しゃしん を とって いただけますか？",
+    romaji: "Sumimasen, sannin no shashin o totte itadakemasu ka?",
+    tip: "清水寺、嵐山、勝尾寺、難波公園燈飾三人合照必備！拍完記得微笑說「ありがとうございます！」。"
+  },
+  {
+    id: "ph-02", cat: "photo", hot: true,
+    zh: "請問這裡可以拍照嗎？",
+    jp: "ここで写真を撮ってもいいですか？",
+    kana: "ここで しゃしん を とっても いいですか？",
+    romaji: "Koko de shashin o totte mo ii desu ka?",
+    tip: "在京都寺社、Omakase 壽司吧台（熟成鮨 利他）、燒鳥（吾一）或選物店拍照前先問一聲最有禮貌。"
+  },
+  {
+    id: "ph-03", cat: "photo", hot: true,
+    zh: "按這個按鈕就可以拍了！（遞手機時）",
+    jp: "このボタンを押してください。",
+    kana: "この ボタン を おして ください。",
+    romaji: "Kono botan o oshite kudasai.",
+    tip: "先開好相機調好焦段再遞手機，並指著快門鍵說這句，對方立刻就能幫你們拍美照！"
+  },
+  {
+    id: "ph-04", cat: "photo", hot: false,
+    zh: "可以麻煩幫我們直著拍／橫著拍嗎？",
+    jp: "縦で／横で撮っていただけますか？",
+    kana: "たて で／よこ で とって いただけますか？",
+    romaji: "Tate de / Yoko de totte itadakemasu ka?",
+    tip: "拍 IG 限動／全身照說「縦で (tate de)」，拍大景合照（如清水寺舞台、難波公園燈海）說「横で (yoko de)」。"
+  },
+  {
+    id: "ph-05", cat: "photo", hot: true,
+    zh: "可以麻煩把後面的建築／燈飾也拍進去嗎？",
+    jp: "後ろの建物／イルミネーションも入れていただけますか？",
+    kana: "うしろ の たてもの／イルミネーション も いれて いただけますか？",
+    romaji: "Ushiro no tatemono / iruminēshon mo irete itadakemasu ka?",
+    tip: "在清水寺、勝尾寺達摩牆、USJ 地球儀或難波公園冬日燈飾超實用！"
+  },
+  {
+    id: "ph-06", cat: "photo", hot: false,
+    zh: "不好意思，可以幫我們多拍幾張嗎？",
+    jp: "すみません、何枚か撮っていただけますか？",
+    kana: "すみません、なんまい か とって いただけますか？",
+    romaji: "Sumimasen, nanmai ka totte itadakemasu ka?",
+    tip: "三人合照最怕有人眨眼或沒看鏡頭，先禮貌請對方多按 2–3 張最安心！"
+  },
+  {
+    id: "ph-07", cat: "photo", hot: false,
+    zh: "如果不介意的話，需要我也幫你們拍一張嗎？",
+    jp: "よかったら、お写真撮りましょうか？",
+    kana: "よかったら、おしゃしん とりましょうか？",
+    romaji: "Yokattara, oshashin torimashō ka?",
+    tip: "路人幫忙拍完後若對方也是情侶或朋友同行，禮尚往來問這句超親切！"
+  },
+  {
+    id: "ph-08", cat: "photo", hot: false,
+    zh: "請問可以一起拍張照嗎？（與角色／店員合照）",
+    jp: "一緒に写真を撮ってもいいですか？",
+    kana: "いっしょ に しゃしん を とっても いいですか？",
+    romaji: "Issho ni shashin o totte mo ii desu ka?",
+    tip: "在 USJ 遇到任天堂／小小兵／史努比角色，或想跟親切的主廚合照時必用！"
+  },
+
+  // 🏨 飯店＆萬用 (8)
+  {
+    id: "gn-01", cat: "general", hot: true,
+    zh: "不好意思！（呼叫店員／借過／問路萬用句）",
+    jp: "すみません。",
+    kana: "すみません。",
+    romaji: "Sumimasen.",
+    tip: "日本旅遊第一神句！問路、點餐、搭車借過、不小心碰到人全部適用。"
+  },
+  {
+    id: "gn-02", cat: "general", hot: true,
+    zh: "非常感謝！",
+    jp: "ありがとうございます。",
+    kana: "ありがとうございます。",
+    romaji: "Arigatō gozaimasu.",
+    tip: "受人幫助、結帳完成、司機停車時微笑說這句，好感度滿分。"
+  },
+  {
+    id: "gn-03", cat: "general", hot: false,
+    zh: "沒關係／不用了（委婉拒絕）。",
+    jp: "大丈夫です。",
+    kana: "だいじょうぶ です。",
+    romaji: "Daijōbu desu.",
+    tip: "不需要袋子、不需要免洗筷、不需要微波加熱時，微笑搖搖手說這句就對了。"
+  },
+  {
+    id: "gn-04", cat: "general", hot: true,
+    zh: "我要辦理入住（Check-in），預約名字是 〇〇。",
+    jp: "チェックインをお願いします。名前は（〇〇）です。",
+    kana: "チェックイン を おねがいします。なまえ は （〇〇） です。",
+    romaji: "Chekkuin o onegaishimasu. Namae wa (__) desu.",
+    tip: "Day 1 梅小路皇家公園、Day 2 花傳抄、Day 3 住一心齋橋入住時，同時遞上三人護照。"
+  },
+  {
+    id: "gn-05", cat: "general", hot: true,
+    zh: "入住前／退房後，可以先寄放行李嗎？",
+    jp: "チェックイン前（チェックアウト後）に荷物を預かってもらえますか？",
+    kana: "チェックイン まえ（チェックアウト ご）に にもつ を あずかって もらえますか？",
+    romaji: "Chekkuin-mae (Chekkuauto-go) ni nimotsu o azukatte moraemasu ka?",
+    tip: "Day 1 下午先放行李再去京都站、Day 2/3 換飯店、Day 9 退房後吃拉麵前超必備！"
+  },
+  {
+    id: "gn-08", cat: "general", hot: true,
+    zh: "請問洗手間（廁所）在哪裡？",
+    jp: "トイレはどこですか？",
+    kana: "トイレ は どこですか？",
+    romaji: "Toire wa doko desu ka?",
+    tip: "百貨公司、車站、餐廳皆通用；更禮貌說法為「お手洗いはどこですか？(Otearai wa doko desu ka?)」。"
+  },
+  {
+    id: "gn-09", cat: "general", hot: false,
+    zh: "不好意思我不會說日文，可以說慢一點嗎？",
+    jp: "すみません、日本語がわかりません。もう少しゆっくり話していただけますか？",
+    kana: "すみません、にほんご が わかりません。もう すこし ゆっくり はなして いただけますか？",
+    romaji: "Sumimasen, nihongo ga wakarimasen. Mō sukoshi yukkuri hanashite itadakemasu ka?",
+    tip: "聽不懂店員講解預約規則或商品細節時，直接秀出這句對方就會放慢語速或拿翻譯機。"
+  },
+  {
+    id: "gn-10", cat: "general", hot: false,
+    zh: "請問有免費 Wi-Fi 嗎？",
+    jp: "無料Wi-Fiはありますか？",
+    kana: "むりょう ワイファイ は ありますか？",
+    romaji: "Muryō Wai-Fai wa arimasu ka?",
+    tip: "在飯店、咖啡廳或百貨地下街訊號弱時可詢問密碼。"
+  },
+];
+
+const JP_PHRASE_MAP = Object.fromEntries(JP_PHRASES.map((p) => [p.id, p]));
+
+function getFilteredJpPhrases() {
+  const q = (uiState.japanese.q || "").trim().toLowerCase();
+  return JP_PHRASES.filter((p) => {
+    if (uiState.japanese.cat !== "all" && p.cat !== uiState.japanese.cat) return false;
+    if (!q) return true;
+    return (
+      p.zh.toLowerCase().includes(q) ||
+      p.jp.toLowerCase().includes(q) ||
+      p.romaji.toLowerCase().includes(q) ||
+      (p.tip && p.tip.toLowerCase().includes(q))
+    );
+  });
+}
+
+function renderJapaneseTab() {
+  const chipWrap = document.getElementById("filter-jp-cat");
+  const listEl = document.getElementById("list-japanese");
+  const countEl = document.getElementById("count-jp-phrases");
+  const toggleBtn = document.getElementById("btn-toggle-all-jp");
+  if (!chipWrap || !listEl) return;
+
+  chipWrap.innerHTML = JP_CATEGORIES.map((c) => {
+    const cnt = c.id === "all" ? JP_PHRASES.length : JP_PHRASES.filter((p) => p.cat === c.id).length;
+    const isActive = uiState.japanese.cat === c.id;
+    return `<button type="button" class="chip ${isActive ? "active" : ""}" data-jp-cat="${esc(c.id)}">${c.icon} ${esc(c.label)} (${cnt})</button>`;
+  }).join("");
+
+  const filtered = getFilteredJpPhrases();
+  if (countEl) countEl.textContent = `共 ${filtered.length} 句`;
+
+  if (toggleBtn) {
+    const allOpen = filtered.length > 0 && filtered.every((p) => uiState.openJpCards.has(p.id));
+    toggleBtn.textContent = allOpen ? "全部收合" : "展開全部";
+  }
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="empty-state">找不到符合「${esc(uiState.japanese.q)}」的旅行日文，試試其他關鍵字吧～</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered
+    .map((p) => {
+      const meta = JP_CAT_META[p.cat] || JP_CAT_META.general;
+      const isOpen = uiState.openJpCards.has(p.id);
+      return `
+        <article class="jp-phrase-card ${meta.cardClass} ${isOpen ? "is-open" : ""}" data-jp-id="${esc(p.id)}">
+          <button
+            type="button"
+            class="stop-acc-head"
+            data-toggle-jp-card="${esc(p.id)}"
+            aria-expanded="${isOpen ? "true" : "false"}"
+          >
+            <div class="stop-acc-main">
+              <div class="stop-acc-meta">
+                <span class="badge ${meta.badgeClass}">${meta.badge}</span>
+                ${p.hot ? `<span class="badge badge-vote-mini">⭐ 常用</span>` : ""}
+              </div>
+              <h3 class="stop-card-title">${esc(p.zh)}</h3>
+            </div>
+            <span class="stop-acc-chevron" aria-hidden="true">⌄</span>
+          </button>
+
+          <div class="stop-acc-body-wrap">
+            <div class="stop-acc-body-inner">
+              <div class="stop-acc-body">
+                <div class="jp-sentence-box">
+                  <div class="jp-box-label">🇯🇵 日文原句（可直接給店員看）</div>
+                  <div class="jp-original-text">${esc(p.jp)}</div>
+                  <div class="jp-kana-text">${esc(p.kana)}</div>
+                </div>
+
+                <div class="jp-romaji-box">
+                  <div class="jp-box-label">🔤 羅馬拼音（跟著唸）</div>
+                  <div class="jp-romaji-text">${esc(p.romaji)}</div>
+                </div>
+
+                ${p.tip ? `<div class="jp-tip-box">💡 ${esc(p.tip)}</div>` : ""}
+
+                <div class="jp-action-row">
+                  <button type="button" class="btn-jp-show" data-jp-action="show" data-jp-id="${esc(p.id)}">🗣️ 放大給店員看</button>
+                  <button type="button" class="btn-jp-speak" data-jp-action="speak" data-jp-id="${esc(p.id)}">🔊 聽發音</button>
+                  <button type="button" class="btn-jp-copy" data-jp-action="copy" data-jp-id="${esc(p.id)}">📋 複製</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+// --------------------------------------------------------------------------
 // Navigation & Global Event Delegation
 // --------------------------------------------------------------------------
 function switchTab(tabId) {
@@ -1293,12 +1964,17 @@ function bindEvents() {
     }
   });
 
-  // Copy JP text in Staff Modal
+  // Speak & Copy JP text in Staff Modal
+  document.getElementById("btn-speak-jp")?.addEventListener("click", () => {
+    const txt = document.getElementById("staff-jp-text").textContent;
+    speakJapanese(txt);
+  });
+
   document.getElementById("btn-copy-jp").addEventListener("click", async () => {
     const txt = document.getElementById("staff-jp-text").textContent;
     try {
       await navigator.clipboard.writeText(txt);
-      showToast("已複製日文原名！");
+      showToast("📋 已複製日文內容！");
     } catch {
       showToast("請長按上方文字複製");
     }
@@ -1316,6 +1992,10 @@ function bindEvents() {
   document.getElementById("search-must-buy").addEventListener("input", (e) => {
     uiState.mustBuy.q = e.target.value;
     renderCategoryViews();
+  });
+  document.getElementById("search-japanese")?.addEventListener("input", (e) => {
+    uiState.japanese.q = e.target.value;
+    renderJapaneseTab();
   });
 
   // Calculator inputs
@@ -1541,6 +2221,65 @@ function bindEvents() {
       SyncStore.sendCloudOp({ op: "setBooking", itemId: id, status: next });
       return;
     }
+
+    // Japanese phrasebook category filter
+    const jpCatBtn = t.closest("[data-jp-cat]");
+    if (jpCatBtn) {
+      uiState.japanese.cat = jpCatBtn.dataset.jpCat;
+      renderJapaneseTab();
+      return;
+    }
+
+    // Japanese phrasebook collapsible card toggle (in-place smooth transition)
+    const jpToggleBtn = t.closest("[data-toggle-jp-card]");
+    if (jpToggleBtn) {
+      const id = jpToggleBtn.dataset.toggleJpCard;
+      if (uiState.openJpCards.has(id)) uiState.openJpCards.delete(id);
+      else uiState.openJpCards.add(id);
+      const nowOpen = uiState.openJpCards.has(id);
+      const card = jpToggleBtn.closest(".jp-phrase-card");
+      if (card) card.classList.toggle("is-open", nowOpen);
+      jpToggleBtn.setAttribute("aria-expanded", String(nowOpen));
+      const allBtn = document.getElementById("btn-toggle-all-jp");
+      if (allBtn) {
+        const filtered = getFilteredJpPhrases();
+        allBtn.textContent = filtered.length && filtered.every((p) => uiState.openJpCards.has(p.id)) ? "全部收合" : "展開全部";
+      }
+      return;
+    }
+
+    // Japanese phrasebook expand / collapse all visible cards
+    if (t.closest("#btn-toggle-all-jp")) {
+      const filtered = getFilteredJpPhrases();
+      const allOpen = filtered.length > 0 && filtered.every((p) => uiState.openJpCards.has(p.id));
+      filtered.forEach((p) => {
+        if (allOpen) uiState.openJpCards.delete(p.id);
+        else uiState.openJpCards.add(p.id);
+      });
+      renderJapaneseTab();
+      return;
+    }
+
+    // Japanese phrasebook card actions (Show to staff / Speak / Copy)
+    const jpActionBtn = t.closest("[data-jp-action]");
+    if (jpActionBtn) {
+      const phrase = JP_PHRASE_MAP[jpActionBtn.dataset.jpId];
+      if (!phrase) return;
+      const action = jpActionBtn.dataset.jpAction;
+      if (action === "show") {
+        openStaffModal(phrase.jp, phrase.zh, phrase.romaji);
+      } else if (action === "speak") {
+        speakJapanese(phrase.jp);
+      } else if (action === "copy") {
+        try {
+          await navigator.clipboard.writeText(phrase.jp);
+          showToast("📋 已複製日文原句！");
+        } catch {
+          showToast("請點「放大給店員看」長按複製");
+        }
+      }
+      return;
+    }
   });
 
   // Tax-free prep checklist checkbox change
@@ -1590,6 +2329,7 @@ async function boot() {
 
   bindEvents();
   renderAll();
+  renderJapaneseTab();
   if (SyncStore.importedFromLink) {
     showToast("✅ 已自動合併旅伴的最新投票與訂位進度！");
   }

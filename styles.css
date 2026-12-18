@@ -1575,7 +1575,7 @@ body {
   color: #FFFFFF;
 }
 
-/* Fixed Bottom Navigation (6 Clean Mobile Tabs) */
+/* Fixed Bottom Navigation (7 Clean Mobile Tabs) */
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -1589,8 +1589,8 @@ body {
   -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid var(--border-hairline);
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 4px));
+  grid-template-columns: repeat(7, 1fr);
+  padding: 6px 2px calc(6px + env(safe-area-inset-bottom, 4px));
   box-shadow: 0 -4px 18px rgba(34, 33, 30, 0.05);
 }
 
@@ -1604,16 +1604,16 @@ body {
   border: none;
   background: transparent;
   color: var(--ink-muted);
-  font-size: 0.67rem;
+  font-size: 0.64rem;
   font-weight: 600;
   cursor: pointer;
   border-radius: var(--radius-sm);
-  padding: 4px 2px;
+  padding: 4px 1px;
   transition: color 0.15s ease, background 0.15s ease;
 }
 
 .nav-btn .nav-icon {
-  font-size: 1.15rem;
+  font-size: 1.08rem;
   line-height: 1.1;
 }
 
@@ -1652,17 +1652,30 @@ body {
 
 .staff-jp-big {
   font-family: "Noto Sans TC", "Hiragino Kaku Gothic ProN", sans-serif;
-  font-size: 1.65rem;
+  font-size: 1.55rem;
   font-weight: 700;
   text-align: center;
   padding: 22px 14px;
-  margin: 12px 0;
+  margin: 12px 0 10px;
   border-radius: var(--radius-md);
   background: var(--bg-warm);
   border: 2px solid var(--border-strong);
   color: var(--ink-primary);
   line-height: 1.45;
   word-break: break-word;
+}
+
+.staff-romaji-pill {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--indigo-soft);
+  color: var(--indigo);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
 }
 
 .toast {
@@ -1706,3 +1719,231 @@ body {
   border: 2px solid #FFFFFF;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
 }
+
+/* ==========================================================================
+   Travel Japanese Phrasebook Tab (日文 🗣️)
+   ========================================================================== */
+.jp-cheat-card {
+  margin-bottom: 12px;
+}
+
+.jp-cheat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.jp-cheat-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 0.76rem;
+}
+
+.jp-cheat-title {
+  font-weight: 700;
+  margin-bottom: 6px;
+  font-size: 0.77rem;
+}
+
+.jp-cheat-title.is-dining { color: var(--torii); }
+.jp-cheat-title.is-shopping { color: var(--ochre); }
+
+.jp-cheat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px;
+  border-radius: 6px;
+  color: var(--ink-primary);
+}
+
+.jp-cheat-row strong span {
+  font-weight: 500;
+  color: var(--ink-muted);
+  font-size: 0.71rem;
+  margin-left: 2px;
+}
+
+.jp-cheat-row.is-highlight-dining {
+  background: var(--torii-soft);
+  color: var(--torii-dark);
+  font-weight: 700;
+}
+
+.jp-cheat-row.is-highlight-dining strong span {
+  color: var(--torii-dark);
+  font-weight: 600;
+}
+
+.jp-cheat-row.is-highlight-shopping {
+  background: var(--ochre-soft);
+  color: #855E14;
+  font-weight: 700;
+}
+
+.jp-cheat-row.is-highlight-shopping strong span {
+  color: #855E14;
+  font-weight: 600;
+}
+
+.jp-phrase-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-left: 4px solid var(--border-strong);
+  border-radius: 16px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.18s ease;
+}
+
+.jp-phrase-card.is-open {
+  box-shadow: 0 4px 14px rgba(34, 33, 30, 0.08);
+}
+
+.jp-phrase-card.is-open .stop-acc-chevron {
+  transform: rotate(180deg);
+  background: rgba(34, 33, 30, 0.09);
+}
+
+.jp-phrase-card.is-open .stop-acc-body-wrap {
+  grid-template-rows: 1fr;
+}
+
+.jp-phrase-card.jp-cat-transit  { border-left-color: #2F5577; }
+.jp-phrase-card.jp-cat-dining   { border-left-color: #C6513A; }
+.jp-phrase-card.jp-cat-shopping { border-left-color: #B28228; }
+.jp-phrase-card.jp-cat-beauty   { border-left-color: #B5526B; }
+.jp-phrase-card.jp-cat-photo    { border-left-color: #6B538C; }
+.jp-phrase-card.jp-cat-general  { border-left-color: #3A6B50; }
+
+.badge-jp-transit  { background: #ECF2F7; color: #2F5577; }
+.badge-jp-dining   { background: #FDF0ED; color: #A13D29; }
+.badge-jp-shopping { background: #FBF4E4; color: #855E14; }
+.badge-jp-beauty   { background: #FBEFF2; color: #963B52; }
+.badge-jp-photo    { background: #F1ECF8; color: #533D73; }
+.badge-jp-general  { background: #EBF3EE; color: #2B523D; }
+
+.jp-sentence-box {
+  background: var(--bg-warm);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  padding: 11px 13px;
+  margin-bottom: 8px;
+}
+
+.jp-box-label {
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.jp-original-text {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.jp-kana-text {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: #7A756A;
+}
+
+.jp-romaji-box {
+  background: var(--indigo-soft);
+  border: 1px solid #D4E2EE;
+  border-radius: 12px;
+  padding: 9px 13px;
+  margin-bottom: 8px;
+}
+
+.jp-romaji-box .jp-box-label {
+  color: var(--indigo);
+  margin-bottom: 2px;
+}
+
+.jp-romaji-text {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #1E3B56;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+}
+
+.jp-tip-box {
+  background: var(--bg-page);
+  border-radius: 10px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  font-size: 0.77rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.jp-action-row {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr 0.9fr;
+  gap: 6px;
+}
+
+.btn-jp-show {
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: none;
+  background: var(--matcha);
+  color: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.btn-jp-speak {
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid #CADBE9;
+  background: var(--indigo-soft);
+  color: var(--indigo);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.btn-jp-copy {
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.btn-jp-show:active,
+.btn-jp-speak:active,
+.btn-jp-copy:active {
+  transform: scale(0.96);
+}
+
