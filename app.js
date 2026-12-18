@@ -196,6 +196,9 @@ const SyncStore = {
     if (remote.taxChecklist && typeof remote.taxChecklist === "object") {
       this.state.taxChecklist = remote.taxChecklist;
     }
+    if (typeof applyDefaultBookings === "function") {
+      applyDefaultBookings();
+    }
     this.saveLocal();
   },
 
@@ -381,6 +384,23 @@ function matchesStatusFilter(item, selected) {
   return true;
 }
 
+function isItemBooked(item) {
+  if (!item) return false;
+  const st = SyncStore.state.bookings[item.id];
+  if (st === "booked") return true;
+  if (st === "pending") return false;
+  return !!item.default_booked;
+}
+
+function applyDefaultBookings() {
+  if (!TRIP || !Array.isArray(TRIP.items)) return;
+  TRIP.items.forEach((it) => {
+    if (it.default_booked && SyncStore.state.bookings[it.id] === undefined) {
+      SyncStore.state.bookings[it.id] = "booked";
+    }
+  });
+}
+
 // --------------------------------------------------------------------------
 // 1. Render: 每日行程 (Itinerary)
 // --------------------------------------------------------------------------
@@ -428,12 +448,16 @@ function renderItinerary() {
       if (!item) return "";
       const hasClosedWarn = item.closed_days.includes("⚠️") || item.closed_days.includes("休");
       const mealMeta = stop.meal_type ? mealMetaMap[stop.meal_type] : null;
+      const isBooked = isItemBooked(item);
+      const bookedBadgeText = item.booking_ref ? `✅ 已訂位 ${item.booking_ref}` : "✅ 已訂位";
       return `
         <article class="stop-card cat-${esc(item.category)} ${mealMeta ? mealMeta.cls : ""}">
           <div class="stop-top">
             <span class="time-badge num">🕒 ${esc(stop.time)} · 約 ${esc(stop.duration)}</span>
             <div class="card-badges" style="margin:0;">
               ${mealMeta ? `<span class="badge ${mealMeta.badge}">${mealMeta.label}</span>` : ""}
+              ${stop.group_tag ? `<span class="badge badge-split-group">${esc(stop.group_tag)}</span>` : ""}
+              ${isBooked ? `<span class="badge badge-booked-ok">${esc(bookedBadgeText)}</span>` : ""}
               ${item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 指定必食</span>` : ""}
               <span class="badge badge-cat-${esc(item.category)}">${esc(item.category)}</span>
               <span class="badge badge-area">${esc(item.area)}</span>
@@ -445,12 +469,13 @@ function renderItinerary() {
           <h3 class="place-name">${esc(item.name_zh_en)}</h3>
           <p class="place-jp">${esc(item.name_jp)}</p>
 
+          ${item.booking_summary ? `<div class="booking-confirmed-box">🎫 訂位確認（${esc(item.booking_ref)}）：${esc(item.booking_summary)}</div>` : ""}
           ${stop.note ? `<p class="day-stop-note">✨ 本日重點：${esc(stop.note)}</p>` : ""}
 
           <div class="info-grid">
             <div class="info-line"><span>⏰</span><span>${esc(item.opening_hours)}</span></div>
             <div class="info-line ${hasClosedWarn ? "warn" : ""}"><span>📅</span><span>公休：${esc(item.closed_days)}</span></div>
-            ${item.booking_tier === "must" || item.booking_tier === "recommended"
+            ${!isBooked && (item.booking_tier === "must" || item.booking_tier === "recommended")
               ? `<div class="info-line warn"><span>📌</span><span>預約：${esc(item.reservation_required)}</span></div>`
               : ""}
           </div>
@@ -554,13 +579,17 @@ function renderVoteCard(item, loveLabel, likeLabel) {
     ? `<div style="margin:-2px 0 8px; font-size:0.74rem; color:var(--ink-secondary); font-weight:600;">🗳️ 已投票：${esc(voterParts.join(" ｜ "))}</div>`
     : "";
 
+  const isBooked = isItemBooked(item);
+  const bookedBadgeText = item.booking_ref ? `✅ 已訂位 ${item.booking_ref}` : "✅ 已訂位";
+
   return `
     <article class="place-card">
       <div class="card-badges">
+        ${isBooked ? `<span class="badge badge-booked-ok">${esc(bookedBadgeText)}</span>` : ""}
         ${item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 指定必食</span>` : ""}
         <span class="badge badge-cat-${esc(item.category)}">${esc(item.city)} · ${esc(item.area)}</span>
         ${dayBadge}
-        ${item.booking_tier === "must" ? `<span class="badge badge-book">必預約</span>` : ""}
+        ${!isBooked && item.booking_tier === "must" ? `<span class="badge badge-book">必預約</span>` : ""}
       </div>
       <h3 class="place-name">${esc(item.name_zh_en)}</h3>
       <p class="place-jp">${esc(item.name_jp)}</p>
@@ -1034,7 +1063,7 @@ function renderBookings() {
     return (a.scheduled_day ?? 99) - (b.scheduled_day ?? 99);
   });
 
-  const bookedCount = allBooking.filter((x) => SyncStore.state.bookings[x.id] === "booked").length;
+  const bookedCount = allBooking.filter((x) => isItemBooked(x)).length;
   document.getElementById("count-bookings").textContent = `已訂位 ${bookedCount}/${allBooking.length}`;
 
   const tierLabels = {
@@ -1045,12 +1074,13 @@ function renderBookings() {
 
   document.getElementById("list-bookings").innerHTML = filtered
     .map((it) => {
-      const isBooked = SyncStore.state.bookings[it.id] === "booked";
+      const isBooked = isItemBooked(it);
       return `
         <article class="booking-card ${isBooked ? "is-booked" : ""}">
           <div class="booking-top">
             <div>
               <div class="card-badges">
+                ${isBooked && it.booking_ref ? `<span class="badge badge-booked-ok">✅ 編號 ${esc(it.booking_ref)}</span>` : ""}
                 ${it.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 指定必食</span>` : ""}
                 ${tierLabels[it.booking_tier]}
                 ${it.scheduled_day ? `<span class="badge badge-day">Day ${it.scheduled_day}</span>` : `<span class="badge badge-backup">備案池</span>`}
@@ -1062,8 +1092,9 @@ function renderBookings() {
               ${isBooked ? "已訂位 ✓" : "待預約"}
             </button>
           </div>
+          ${it.booking_summary ? `<div class="booking-confirmed-box">🎫 訂位確認（${esc(it.booking_ref)}）：${esc(it.booking_summary)}</div>` : ""}
           <div class="info-grid">
-            ${it.booking_window ? `<div class="info-line warn"><span>🔔</span><span><strong>開放／預約提醒：</strong>${esc(it.booking_window)}</span></div>` : ""}
+            ${it.booking_window ? `<div class="info-line ${isBooked ? "" : "warn"}"><span>🔔</span><span><strong>開放／預約提醒：</strong>${esc(it.booking_window)}</span></div>` : ""}
             <div class="info-line"><span>⏰</span><span>${esc(it.opening_hours)} ｜ 公休：${esc(it.closed_days)}</span></div>
           </div>
           <div class="card-actions">
@@ -1356,10 +1387,12 @@ function bindEvents() {
     const bToggle = t.closest("[data-toggle-booking]");
     if (bToggle) {
       const id = bToggle.dataset.toggleBooking;
-      const next = SyncStore.state.bookings[id] === "booked" ? "pending" : "booked";
+      const next = isItemBooked(ITEM_MAP[id]) ? "pending" : "booked";
       SyncStore.state.bookings[id] = next;
       SyncStore.saveLocal();
       renderBookings();
+      renderItinerary();
+      renderCategoryViews();
       showToast(next === "booked" ? "已標記為「已訂位 ✓」" : "已改回「待預約」");
       SyncStore.sendCloudOp({ op: "setBooking", itemId: id, status: next });
       return;
@@ -1406,6 +1439,7 @@ async function boot() {
 
   ITEM_MAP = Object.fromEntries(TRIP.items.map((it) => [it.id, it]));
   HOTEL_MAP = Object.fromEntries(TRIP.meta.hotels.map((h) => [h.id, h]));
+  applyDefaultBookings();
 
   document.getElementById("app-title").textContent = TRIP.meta.title;
   document.getElementById("app-subtitle").textContent = TRIP.meta.subtitle;

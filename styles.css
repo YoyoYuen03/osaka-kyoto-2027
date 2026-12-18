@@ -549,6 +549,20 @@ body {
 .badge-meal-lunch { background: #D9721F; color: #FFFFFF; font-weight: 700; }
 .badge-meal-dinner { background: #B83A2D; color: #FFFFFF; font-weight: 700; }
 .badge-meal-supper { background: #5B4B8A; color: #FFFFFF; font-weight: 700; }
+.badge-booked-ok { background: #2E7D4F; color: #FFFFFF; font-weight: 700; letter-spacing: 0.02em; }
+.badge-split-group { background: #3E5476; color: #FFFFFF; font-weight: 700; }
+
+.booking-confirmed-box {
+  margin: 0 0 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: #EAF6EE;
+  border: 1px solid #B9DFC6;
+  color: #1F5B38;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
 
 .place-name {
   margin: 0;
