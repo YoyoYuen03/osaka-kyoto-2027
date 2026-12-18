@@ -383,7 +383,7 @@ body {
   font-weight: 600;
 }
 
-/* Timeline Cards (Daily Itinerary) */
+/* Timeline Cards (Collapsible Accordion Itinerary) */
 .timeline {
   position: relative;
   padding-left: 18px;
@@ -393,27 +393,126 @@ body {
   content: "";
   position: absolute;
   left: 6px;
-  top: 14px;
-  bottom: 14px;
+  top: 16px;
+  bottom: 16px;
   width: 2px;
   background: var(--border-hairline);
+}
+
+.memo-inline {
+  margin-top: 10px;
+  background: var(--bg-warm);
+  border: 1px solid #E8E2D6;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.memo-inline-summary {
+  list-style: none;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #3C3933;
+  user-select: none;
+}
+
+.memo-inline-summary::-webkit-details-marker { display: none; }
+
+.memo-inline-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memo-inline[open] .memo-chevron {
+  transform: rotate(180deg);
+}
+
+.timeline-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 2px 11px;
+}
+
+.meal-dots-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.meal-dot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.meal-dot-pill .mdot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.meal-dot-pill.is-breakfast { background: #FFF7DC; color: #94670B; border-color: #E8D28C; }
+.meal-dot-pill.is-breakfast .mdot { background: #C8921E; }
+.meal-dot-pill.is-lunch { background: #FFEFDA; color: #A8530E; border-color: #ECC392; }
+.meal-dot-pill.is-lunch .mdot { background: #D9721F; }
+.meal-dot-pill.is-dinner { background: #FCE7E0; color: #94291E; border-color: #E7B6A9; }
+.meal-dot-pill.is-dinner .mdot { background: #B83A2D; }
+.meal-dot-pill.is-supper { background: #ECE7F8; color: #453670; border-color: #C7BCE4; }
+.meal-dot-pill.is-supper .mdot { background: #5B4B8A; }
+
+.btn-toggle-all {
+  flex: 0 0 auto;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: #4C4942;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+
+.btn-toggle-all:active {
+  transform: scale(0.96);
+  background: var(--bg-subtle);
 }
 
 .stop-card {
   position: relative;
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-  padding: 14px;
-  margin-bottom: 12px;
+  border-left: 4px solid #D5CEC0;
+  border-radius: 16px;
+  padding: 0;
+  margin-bottom: 10px;
   box-shadow: var(--shadow-card);
+  transition: box-shadow 0.18s ease;
+}
+
+.stop-card.is-open {
+  box-shadow: 0 4px 14px rgba(34, 33, 30, 0.07);
 }
 
 .stop-card::before {
   content: "";
   position: absolute;
-  left: -17px;
-  top: 20px;
+  left: -19px;
+  top: 21px;
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -421,55 +520,38 @@ body {
   border: 2px solid var(--bg-page);
 }
 
+.stop-card.cat-必去 { border-left-color: var(--matcha); }
+.stop-card.cat-必買 { border-left-color: var(--ochre); }
+.stop-card.cat-必食 { border-left-color: #C97A63; }
 .stop-card.cat-必食::before { background: var(--torii); }
 .stop-card.cat-必買::before { background: var(--ochre); }
 .stop-card.cat-必去::before { background: var(--matcha); }
 
 /* Color-coded Meal Highlights on Itinerary Cards */
-.meal-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 12px;
-  padding: 8px 10px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-  font-size: 0.72rem;
-  color: var(--ink-secondary);
-}
-
-.meal-legend-label {
-  font-weight: 700;
-  color: var(--ink-primary);
-  margin-right: 2px;
-}
-
 .stop-card.meal-breakfast {
-  background: linear-gradient(180deg, #FFFDF2 0%, #FFF8DE 100%);
-  border-color: #E7D28B;
+  background: linear-gradient(180deg, #FFFDF4 0%, #FFF7DC 100%);
+  border-color: #E8D28C;
   border-left: 4px solid #C8921E;
 }
 .stop-card.meal-breakfast::before { background: #C8921E; }
 
 .stop-card.meal-lunch {
-  background: linear-gradient(180deg, #FFF8EE 0%, #FFEFD9 100%);
-  border-color: #ECC290;
+  background: linear-gradient(180deg, #FFF9F0 0%, #FFEFDA 100%);
+  border-color: #ECC392;
   border-left: 4px solid #D9721F;
 }
 .stop-card.meal-lunch::before { background: #D9721F; }
 
 .stop-card.meal-dinner {
-  background: linear-gradient(180deg, #FEF4F1 0%, #FCE6DF 100%);
-  border-color: #E6B5A8;
+  background: linear-gradient(180deg, #FEF5F2 0%, #FCE7E0 100%);
+  border-color: #E7B6A9;
   border-left: 4px solid #B83A2D;
 }
 .stop-card.meal-dinner::before { background: #B83A2D; }
 
 .stop-card.meal-supper {
-  background: linear-gradient(180deg, #F6F4FC 0%, #EBE6F7 100%);
-  border-color: #C5BAE3;
+  background: linear-gradient(180deg, #F7F5FD 0%, #ECE7F8 100%);
+  border-color: #C7BCE4;
   border-left: 4px solid #5B4B8A;
 }
 .stop-card.meal-supper::before { background: #5B4B8A; }
@@ -478,37 +560,126 @@ body {
 .stop-card.meal-lunch .place-highlights,
 .stop-card.meal-dinner .place-highlights,
 .stop-card.meal-supper .place-highlights {
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.78);
 }
 
-.stop-top {
+.stop-acc-head {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: 10px;
+  padding: 12px 13px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+}
+
+.stop-acc-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.stop-acc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 4px;
 }
 
 .time-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.78rem;
+  gap: 4px;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--ink-primary);
-  background: var(--bg-subtle);
-  padding: 3px 9px;
+  background: rgba(34, 33, 30, 0.06);
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
 }
 
+.stop-dur {
+  font-size: 0.71rem;
+  color: #7A756A;
+  font-weight: 500;
+}
+
+.stop-card-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.38;
+  letter-spacing: 0.01em;
+}
+
+.stop-card-sub {
+  margin: 2px 0 0;
+  font-size: 0.72rem;
+  color: #7A756A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stop-acc-chevron {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(34, 33, 30, 0.05);
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: transform 0.22s ease, background 0.16s ease;
+}
+
+.stop-card.is-open .stop-acc-chevron {
+  transform: rotate(180deg);
+  background: rgba(34, 33, 30, 0.09);
+}
+
+.stop-acc-body-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.24s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.stop-card.is-open .stop-acc-body-wrap {
+  grid-template-rows: 1fr;
+}
+
+.stop-acc-body-inner {
+  overflow: hidden;
+}
+
+.stop-acc-body {
+  padding: 10px 13px 13px;
+  border-top: 1px solid rgba(34, 33, 30, 0.07);
+}
+
+.badge-book-soft {
+  background: var(--torii-soft);
+  color: var(--torii-dark);
+  border: 1px solid #EFCBC3;
+}
+
 .transit-hint {
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   color: var(--indigo);
   background: var(--indigo-soft);
-  padding: 5px 9px;
-  border-radius: var(--radius-sm);
-  margin: 6px 0 8px;
-  line-height: 1.4;
+  padding: 7px 10px;
+  border-radius: 10px;
+  margin: 0 0 8px;
+  line-height: 1.48;
 }
 
 /* Shared Place Card Typography & Badges */

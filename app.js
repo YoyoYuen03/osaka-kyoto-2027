@@ -283,6 +283,8 @@ let HOTEL_MAP = {};
 let uiState = {
   activeTab: "tab-itinerary",
   activeDay: 1,
+  openStopsByDay: {},
+  memoOpenByDay: {},
   mustGo: { city: "全部", status: "全部", q: "" },
   mustEat: { city: "全部", status: "全部", q: "", sort: "default" },
   mustBuy: { city: "全部", status: "全部", q: "", sort: "default" },
@@ -420,11 +422,20 @@ function renderDayStrip() {
     .join("");
 }
 
+function getDayOpenSet(dayNum) {
+  if (!uiState.openStopsByDay[dayNum]) {
+    uiState.openStopsByDay[dayNum] = new Set();
+  }
+  return uiState.openStopsByDay[dayNum];
+}
+
 function renderItinerary() {
   renderDayStrip();
   const dayObj = TRIP.days.find((d) => d.day === uiState.activeDay) || TRIP.days[0];
   const hotel = HOTEL_MAP[dayObj.hotel_id];
   const cityCls = dayObj.city === "京都" ? "kyoto" : "osaka";
+  const openSet = getDayOpenSet(dayObj.day);
+  const memoIsOpen = !!uiState.memoOpenByDay[dayObj.day];
 
   let flightHtml = "";
   if (dayObj.day === 1) {
@@ -436,106 +447,129 @@ function renderItinerary() {
   }
 
   const mealMetaMap = {
-    breakfast: { label: "🌅 早餐", cls: "meal-breakfast", badge: "badge-meal-breakfast" },
-    lunch: { label: "☀️ 午餐", cls: "meal-lunch", badge: "badge-meal-lunch" },
-    dinner: { label: "🌙 晚餐", cls: "meal-dinner", badge: "badge-meal-dinner" },
-    supper: { label: "🍢 宵夜", cls: "meal-supper", badge: "badge-meal-supper" },
+    breakfast: { emoji: "🌅", cls: "meal-breakfast" },
+    lunch: { emoji: "☀️", cls: "meal-lunch" },
+    dinner: { emoji: "🌙", cls: "meal-dinner" },
+    supper: { emoji: "🍢", cls: "meal-supper" },
   };
 
+  const catEmojiMap = { 必去: "⛩️", 必買: "🛍️", 必食: "🍵" };
+
   const stopsHtml = dayObj.stops
-    .map((stop) => {
+    .map((stop, idx) => {
       const item = ITEM_MAP[stop.item_id];
       if (!item) return "";
       const hasClosedWarn = item.closed_days.includes("⚠️") || item.closed_days.includes("休");
       const mealMeta = stop.meal_type ? mealMetaMap[stop.meal_type] : null;
+      const emoji = mealMeta ? mealMeta.emoji : (catEmojiMap[item.category] || "📍");
       const isBooked = isItemBooked(item);
+      const isOpen = openSet.has(idx);
       const bookedBadgeText = item.booking_ref ? `✅ 已訂位 ${item.booking_ref}` : "✅ 已訂位";
+      const displayTitle = stop.card_title || item.name_zh_en;
+      const needsBookPill = !isBooked && (item.booking_tier === "must" || item.booking_tier === "recommended");
+
       return `
-        <article class="stop-card cat-${esc(item.category)} ${mealMeta ? mealMeta.cls : ""}">
-          <div class="stop-top">
-            <span class="time-badge num">🕒 ${esc(stop.time)} · 約 ${esc(stop.duration)}</span>
-            <div class="card-badges" style="margin:0;">
-              ${mealMeta ? `<span class="badge ${mealMeta.badge}">${mealMeta.label}</span>` : ""}
-              ${stop.group_tag ? `<span class="badge badge-split-group">${esc(stop.group_tag)}</span>` : ""}
-              ${isBooked ? `<span class="badge badge-booked-ok">${esc(bookedBadgeText)}</span>` : ""}
-              ${item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 指定必食</span>` : ""}
-              <span class="badge badge-cat-${esc(item.category)}">${esc(item.category)}</span>
-              <span class="badge badge-area">${esc(item.area)}</span>
+        <article class="stop-card cat-${esc(item.category)} ${mealMeta ? mealMeta.cls : ""} ${isOpen ? "is-open" : ""}" data-stop-idx="${idx}">
+          <button type="button" class="stop-acc-head" data-toggle-stop="${idx}" aria-expanded="${isOpen}">
+            <div class="stop-acc-main">
+              <div class="stop-acc-meta">
+                <span class="time-badge num">${emoji} ${esc(stop.time)}</span>
+                <span class="stop-dur">約 ${esc(stop.duration)}</span>
+                ${stop.group_tag ? `<span class="badge badge-split-group">${esc(stop.group_tag)}</span>` : ""}
+                ${isBooked ? `<span class="badge badge-booked-ok">${esc(bookedBadgeText)}</span>` : ""}
+                ${!isBooked && item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 必食</span>` : ""}
+                ${needsBookPill ? `<span class="badge badge-book-soft">📌 ${item.booking_tier === "must" ? "必預約" : "建議預約"}</span>` : ""}
+              </div>
+              <h3 class="stop-card-title">${esc(displayTitle)}</h3>
+              <p class="stop-card-sub">📍 ${esc(item.area)} · ${esc(item.name_jp)}</p>
             </div>
-          </div>
+            <span class="stop-acc-chevron" aria-hidden="true">⌄</span>
+          </button>
 
-          <div class="transit-hint">🚃 ${esc(stop.transit)}</div>
+          <div class="stop-acc-body-wrap">
+            <div class="stop-acc-body-inner">
+              <div class="stop-acc-body">
+                ${item.booking_summary ? `<div class="booking-confirmed-box">🎫 訂位確認（${esc(item.booking_ref)}）：${esc(item.booking_summary)}</div>` : ""}
 
-          <h3 class="place-name">${esc(item.name_zh_en)}</h3>
-          <p class="place-jp">${esc(item.name_jp)}</p>
+                <div class="transit-hint"><strong>🚃 交通：</strong>${esc(stop.transit)}</div>
 
-          ${item.booking_summary ? `<div class="booking-confirmed-box">🎫 訂位確認（${esc(item.booking_ref)}）：${esc(item.booking_summary)}</div>` : ""}
-          ${stop.note ? `<p class="day-stop-note">✨ 本日重點：${esc(stop.note)}</p>` : ""}
+                ${stop.note ? `<p class="day-stop-note">✨ 本日重點：${esc(stop.note)}</p>` : ""}
 
-          <div class="info-grid">
-            <div class="info-line"><span>⏰</span><span>${esc(item.opening_hours)}</span></div>
-            <div class="info-line ${hasClosedWarn ? "warn" : ""}"><span>📅</span><span>公休：${esc(item.closed_days)}</span></div>
-            ${!isBooked && (item.booking_tier === "must" || item.booking_tier === "recommended")
-              ? `<div class="info-line warn"><span>📌</span><span>預約：${esc(item.reservation_required)}</span></div>`
-              : ""}
-          </div>
+                <div class="info-grid">
+                  <div class="info-line"><span>⏰</span><span>${esc(item.opening_hours)}</span></div>
+                  <div class="info-line ${hasClosedWarn ? "warn" : ""}"><span>📅</span><span>公休：${esc(item.closed_days)}</span></div>
+                  ${!isBooked && (item.booking_tier === "must" || item.booking_tier === "recommended")
+                    ? `<div class="info-line warn"><span>📌</span><span>預約：${esc(item.reservation_required)}</span></div>`
+                    : ""}
+                </div>
 
-          <p class="place-highlights">${esc(item.highlights)}</p>
+                <p class="place-highlights">${esc(item.highlights)}</p>
 
-          <div class="card-actions">
-            <a class="btn btn-maps" href="${esc(item.maps_url)}" target="_blank" rel="noopener">📍 開啟 Google Maps 導航</a>
-            <button type="button" class="btn btn-outline" data-show-jp="${esc(item.name_jp)}" data-show-zh="${esc(item.name_zh_en)}">🗣️ 給店員看</button>
+                <div class="card-actions">
+                  <a class="btn btn-maps" href="${esc(item.maps_url)}" target="_blank" rel="noopener">📍 開啟 Google Maps 導航</a>
+                  <button type="button" class="btn btn-outline" data-show-jp="${esc(item.name_jp)}" data-show-zh="${esc(displayTitle)}">🗣️ 給店員看</button>
+                </div>
+              </div>
+            </div>
           </div>
         </article>
       `;
     })
     .join("");
 
+  const allOpen = dayObj.stops.length > 0 && openSet.size === dayObj.stops.length;
+  const formattedMemo = esc(dayObj.transport_memo).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+  const formattedTip = esc(dayObj.ticket_tip).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+
   const container = document.getElementById("itinerary-content");
   container.innerHTML = `
     <div class="day-banner">
       <div class="day-banner-top">
         <span class="city-tag ${cityCls}">Day ${dayObj.day} · ${esc(dayObj.date)} · ${esc(dayObj.city)}</span>
-        <span class="section-count">共 ${dayObj.stops.length} 站</span>
+        <span class="section-count">共 ${dayObj.stops.length} 站 · 點擊卡片展開</span>
       </div>
       <h2 class="day-title">${esc(dayObj.title)}</h2>
       ${flightHtml}
+
+      <details class="memo-inline" id="day-memo-details" ${memoIsOpen ? "open" : ""}>
+        <summary class="memo-inline-summary">
+          <span class="memo-inline-title">🏨 ${dayObj.day === 9 ? "當日退房" : "今晚入住"}：${hotel ? esc(hotel.name_zh) : "交通與住宿備忘"}</span>
+          <span class="memo-chevron">▼</span>
+        </summary>
+        <div class="memo-body">
+          ${hotel ? `
+            <div class="memo-row">
+              <span class="memo-row-icon">🏨</span>
+              <div>
+                <strong>${dayObj.day === 9 ? "當日退房住宿" : "今晚入住飯店"}：${esc(hotel.name_zh)}</strong><br />
+                <span>${esc(hotel.name_jp)} · ${esc(hotel.station)}</span><br />
+                <a class="memo-hotel-link" href="${esc(hotel.google_maps_url)}" target="_blank" rel="noopener">📍 開啟飯店 Google Maps 導航 ↗</a>
+              </div>
+            </div>
+          ` : ""}
+          <div class="memo-row">
+            <span class="memo-row-icon">🚆</span>
+            <div><strong>建議動線與交通：</strong>${formattedMemo}</div>
+          </div>
+          <div class="memo-row">
+            <span class="memo-row-icon">🎫</span>
+            <div><strong>票券與實用提醒：</strong>${formattedTip}</div>
+          </div>
+          ${dayObj.alert ? `<div class="alert-box">⚠️ ${esc(dayObj.alert)}</div>` : ""}
+        </div>
+      </details>
     </div>
 
-    <details class="memo-card" open>
-      <summary class="memo-summary">
-        <span>🏨 交通票券與住宿備忘卡（點此收合）</span>
-        <span class="memo-chevron">▼</span>
-      </summary>
-      <div class="memo-body">
-        ${hotel ? `
-          <div class="memo-row">
-            <span class="memo-row-icon">🏨</span>
-            <div>
-              <strong>${dayObj.day === 9 ? "當日退房住宿" : "今晚入住飯店"}：${esc(hotel.name_zh)}</strong><br />
-              <span>${esc(hotel.name_jp)} · ${esc(hotel.station)}</span><br />
-              <a class="memo-hotel-link" href="${esc(hotel.google_maps_url)}" target="_blank" rel="noopener">📍 開啟飯店 Google Maps 導航 ↗</a>
-            </div>
-          </div>
-        ` : ""}
-        <div class="memo-row">
-          <span class="memo-row-icon">🚆</span>
-          <div><strong>建議動線與交通：</strong>${esc(dayObj.transport_memo)}</div>
-        </div>
-        <div class="memo-row">
-          <span class="memo-row-icon">🎫</span>
-          <div><strong>票券與實用提醒：</strong>${esc(dayObj.ticket_tip)}</div>
-        </div>
-        ${dayObj.alert ? `<div class="alert-box">⚠️ ${esc(dayObj.alert)}</div>` : ""}
+    <div class="timeline-controls" aria-label="餐飲色塊與展開控制">
+      <div class="meal-dots-legend">
+        <span class="meal-dot-pill is-breakfast"><span class="mdot"></span>早</span>
+        <span class="meal-dot-pill is-lunch"><span class="mdot"></span>午</span>
+        <span class="meal-dot-pill is-dinner"><span class="mdot"></span>晚</span>
+        <span class="meal-dot-pill is-supper"><span class="mdot"></span>宵</span>
       </div>
-    </details>
-
-    <div class="meal-legend" aria-label="餐飲色塊標示說明">
-      <span class="meal-legend-label">🍽️ 餐飲色塊：</span>
-      <span class="badge badge-meal-breakfast">🌅 早餐</span>
-      <span class="badge badge-meal-lunch">☀️ 午餐</span>
-      <span class="badge badge-meal-dinner">🌙 晚餐</span>
-      <span class="badge badge-meal-supper">🍢 宵夜</span>
+      <button type="button" class="btn-toggle-all" id="btn-toggle-all-stops">
+        ${allOpen ? "全部收合" : "展開全部"}
+      </button>
     </div>
 
     <div class="timeline">${stopsHtml}</div>
@@ -546,6 +580,13 @@ function renderItinerary() {
       </button>
     </div>
   `;
+
+  const memoEl = document.getElementById("day-memo-details");
+  if (memoEl) {
+    memoEl.addEventListener("toggle", () => {
+      uiState.memoOpenByDay[dayObj.day] = memoEl.open;
+    });
+  }
 }
 
 // --------------------------------------------------------------------------
@@ -1273,6 +1314,38 @@ function bindEvents() {
     const dayBtn = t.closest("[data-select-day]");
     if (dayBtn) {
       uiState.activeDay = Number(dayBtn.dataset.selectDay);
+      renderItinerary();
+      return;
+    }
+
+    // Collapsible stop card toggle (in-place class toggle for smooth animation)
+    const stopToggleBtn = t.closest("[data-toggle-stop]");
+    if (stopToggleBtn) {
+      const idx = Number(stopToggleBtn.dataset.toggleStop);
+      const dayObj = TRIP.days.find((d) => d.day === uiState.activeDay) || TRIP.days[0];
+      const openSet = getDayOpenSet(dayObj.day);
+      if (openSet.has(idx)) openSet.delete(idx);
+      else openSet.add(idx);
+      const card = stopToggleBtn.closest(".stop-card");
+      const nowOpen = openSet.has(idx);
+      if (card) card.classList.toggle("is-open", nowOpen);
+      stopToggleBtn.setAttribute("aria-expanded", String(nowOpen));
+      const allBtn = document.getElementById("btn-toggle-all-stops");
+      if (allBtn) {
+        allBtn.textContent = openSet.size === dayObj.stops.length ? "全部收合" : "展開全部";
+      }
+      return;
+    }
+
+    // Expand / collapse all stops on current day
+    if (t.closest("#btn-toggle-all-stops")) {
+      const dayObj = TRIP.days.find((d) => d.day === uiState.activeDay) || TRIP.days[0];
+      const openSet = getDayOpenSet(dayObj.day);
+      if (openSet.size === dayObj.stops.length) {
+        openSet.clear();
+      } else {
+        dayObj.stops.forEach((_, i) => openSet.add(i));
+      }
       renderItinerary();
       return;
     }

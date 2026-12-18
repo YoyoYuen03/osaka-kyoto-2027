@@ -723,6 +723,82 @@ def classify_booking(res_str):
     return "none"
 
 
+# Concise, scannable collapsed-card topic titles (matching Google Doc meal dish labels)
+STOP_CARD_TITLES = {
+    # Day 1
+    "KY-001": "取茶-抹茶預購：丸久小山園（伊勢丹 B1F）",
+    "KY-002": "購物-宇治茶：上林春松本店（伊勢丹 B1F）",
+    "KY-003": "甜品＆購物：中村藤吉 京都站店",
+    "KY-004": "焙茶專門：HOHO HOJICHA（八條口店）",
+    "KY-040": "晚餐-壽喜燒：モリタ屋",
+    "KY-008": "甜品-抹茶冰棒：MALEBRANCHE 京都塔",
+    "KY-011": "宵夜-超商酒吧：BAR お酒の美術館",
+    # Day 2
+    "KY-010": "早餐-咖啡：星巴克 梅小路公園店",
+    "KY-020": "景點-世界遺產：清水寺",
+    "KY-021": "散步-石板老街：二寧坂（二年坂）",
+    "KY-022": "抹茶拿鐵：GOKAGO KYOTO",
+    "KY-024": "焙茶粉必買：八十八良葉舎 清水店",
+    "KY-025": "和菓子-現做蕨餅：峯嵐堂 八坂店",
+    "KY-041": "午餐-和牛：和牛火山 おあがり 祇園店",
+    "KY-029": "抹茶＆香氛：Matcha Kitsuné 新風館",
+    "KY-031": "抹茶補貨：丸久小山園 西洞院店",
+    "KY-037": "購物-香水＆百貨：BYREDO 京都 BAL",
+    "KY-042": "晚餐-大阪燒：花たぬき 河原町店",
+    # Day 3
+    "KY-044": "早餐-酒店自助餐：花傳抄 山紫庵",
+    "KY-017": "抹茶朝聖：丸久小山園 宇治本社",
+    "KY-018": "抹茶採購：山政小山園",
+    "KY-019": "宇治七茗園：堀井七茗園",
+    "KY-012": "景點-世界遺產：宇治 平等院",
+    "KY-013": "午餐-宇治茶房：中村藤吉 宇治本店",
+    "KY-014": "冬季抹茶甜品：伊藤久右衛門 宇治本店",
+    "OS-058": "晚餐-燒鳥：炭火焼鳥 きびたき",
+    # Day 4
+    "OS-042": "伴手禮＆精品：ÉCHIRÉ 艾許奶油（阪急）",
+    "OS-059": "午餐-生義大利麵：yamaneya（山根屋）",
+    "OS-030": "購物-動漫＆選品：LUCUA / LUCUA SOUTH",
+    "OS-038": "下午茶-水果千層：Afternoon Tea（LUCUA 5F）",
+    "OS-032": "購物-運動旗艦店：Alpen OSAKA",
+    "OS-029": "景點-戀愛神社：露天神社（お初天神）",
+    "OS-034": "晚餐-燒肉：うしごろ 梅田店",
+    "OS-065": "宵夜-關東煮：手打うどん 香川 北新地",
+    # Day 5
+    "OS-053": "全日樂園：日本環球影城 USJ",
+    "OS-054": "午餐-園區餐廳：USJ 奇諾比奧咖啡店",
+    "OS-013": "晚餐-蟹料理：蟹かに城",
+    # Day 6
+    "OS-055": "景點-達摩祈福：勝尾寺",
+    "OS-018": "午餐-天婦羅：寅ノすみか",
+    "OS-002": "購物-潮流百貨：心齋橋 PARCO",
+    "OS-003": "必買-高湯＆服飾：茅乃舍（大丸心齋橋）",
+    "OS-004": "體驗-客製硬幣戒：HISEKI 心齋橋店",
+    "OS-022": "甜品-熱巧克力：Melt Chocolate",
+    "OS-014": "晚餐-Shabushabu：大牧場 高津店",
+    # Day 7
+    "OS-033": "購物-梅田商圈：LINKS / Grand Front",
+    "OS-060": "午餐-印度菜：Bindu（30F 高空景觀）",
+    "OS-061": "甜品-焦糖千層酥：grenier 梅田店",
+    "OS-031": "購物-各地物產館：KITTE 大阪",
+    "OS-044": "中崎町咖啡：neel 中崎町店",
+    "OS-045": "中崎町咖啡：OSA COFFEE",
+    "OS-062": "晚餐-燒鳥：吾一 堂山店",
+    "OS-011": "宵夜-牛舌：吉次 鰻谷店",
+    # Day 8
+    "OS-001": "早餐-海鮮早市：大阪木津卸賣市場",
+    "OS-024": "排隊甜點-迷你泡芙：MooKEN 心齋橋",
+    "OS-063": "午餐-Omakase：熟成鮨 利他",
+    "OS-064": "午餐-主題Cafe：心齋橋PARCO JoJo CAFE",
+    "OS-026": "伴手禮-迷你可麗露：カヌレ堂 長堀橋",
+    "JP-008": "最終退稅採購：心齋橋＆難波雜貨藥妝",
+    "OS-021": "抹茶咖啡廳：OBRA 心齋橋店",
+    "OS-025": "下午茶-草莓鬆餅：TABLES CAFE",
+    "OS-020": "晚餐-炸豬扒：New Babe 難波店",
+    # Day 9
+    "OS-057": "午餐-拉麵：小麦と生きる道",
+}
+
+
 def main():
     # Build schedule lookup from DAYS_CONFIG
     scheduled_lookup = {}
@@ -779,16 +855,23 @@ def main():
                 "ref_price_jpy": ref_price,
             })
 
-    # Verify all scheduled stop IDs exist in items
+    # Verify all scheduled stop IDs exist in items and attach concise card_title
     item_ids = {it["id"] for it in items}
+    days_out = []
     for d in DAYS_CONFIG:
+        enriched_stops = []
         for s in d["stops"]:
             assert s["item_id"] in item_ids, f"Missing item_id {s['item_id']} in Day {d['day']}"
+            enriched_stops.append({
+                **s,
+                "card_title": STOP_CARD_TITLES.get(s["item_id"], ""),
+            })
+        days_out.append({**d, "stops": enriched_stops})
 
     payload = {
         "generated_from": "trip_database.csv",
         "meta": TRIP_META,
-        "days": DAYS_CONFIG,
+        "days": days_out,
         "tax_free_guide_2027": TAX_FREE_GUIDE_2027,
         "items": items,
     }
