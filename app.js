@@ -285,6 +285,7 @@ let uiState = {
   activeDay: 1,
   openStopsByDay: {},
   memoOpenByDay: {},
+  openCatCards: new Set(),
   mustGo: { city: "全部", status: "全部", q: "" },
   mustEat: { city: "全部", status: "全部", q: "", sort: "default" },
   mustBuy: { city: "全部", status: "全部", q: "", sort: "default" },
@@ -604,9 +605,24 @@ function renderFilterChips(containerId, options, activeVal, attrName) {
 
 function renderVoteCard(item, loveLabel, likeLabel) {
   const v = getVoteInfo(item.id);
+  const isOpen = uiState.openCatCards.has(item.id);
+  const isBooked = isItemBooked(item);
+  const bookedBadgeText = item.booking_ref ? `✅ 已訂位 ${item.booking_ref}` : "✅ 已訂位";
   const dayBadge = item.scheduled_day
-    ? `<span class="badge badge-day">Day ${item.scheduled_day} 已排入</span>`
+    ? `<span class="badge badge-day">Day ${item.scheduled_day}</span>`
     : `<span class="badge badge-backup">備案池</span>`;
+
+  const miniVoteParts = [];
+  if (v.loveCount > 0) miniVoteParts.push(`❤️ ${v.loveCount}`);
+  if (v.likeCount > 0) miniVoteParts.push(`👍 ${v.likeCount}`);
+  const miniVotePill = miniVoteParts.length
+    ? `<span class="badge badge-vote-mini num">${miniVoteParts.join(" · ")}</span>`
+    : "";
+
+  const subLine =
+    item.category === "必買" && item.ref_price_jpy > 0
+      ? `💴 約 ${fmtJpy(item.ref_price_jpy)}（${fmtHkd(item.ref_price_jpy)}） · ${item.name_jp}`
+      : `📍 ${item.name_jp}`;
 
   const priceHtml =
     item.category === "必買" && item.ref_price_jpy > 0
@@ -620,39 +636,48 @@ function renderVoteCard(item, loveLabel, likeLabel) {
     ? `<div style="margin:-2px 0 8px; font-size:0.74rem; color:var(--ink-secondary); font-weight:600;">🗳️ 已投票：${esc(voterParts.join(" ｜ "))}</div>`
     : "";
 
-  const isBooked = isItemBooked(item);
-  const bookedBadgeText = item.booking_ref ? `✅ 已訂位 ${item.booking_ref}` : "✅ 已訂位";
-
   return `
-    <article class="place-card">
-      <div class="card-badges">
-        ${isBooked ? `<span class="badge badge-booked-ok">${esc(bookedBadgeText)}</span>` : ""}
-        ${item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 指定必食</span>` : ""}
-        <span class="badge badge-cat-${esc(item.category)}">${esc(item.city)} · ${esc(item.area)}</span>
-        ${dayBadge}
-        ${!isBooked && item.booking_tier === "must" ? `<span class="badge badge-book">必預約</span>` : ""}
-      </div>
-      <h3 class="place-name">${esc(item.name_zh_en)}</h3>
-      <p class="place-jp">${esc(item.name_jp)}</p>
-      <div class="info-grid">
-        <div class="info-line"><span>🚃</span><span>${esc(item.nearest_station)}</span></div>
-        <div class="info-line"><span>⏰</span><span>${esc(item.opening_hours)}</span></div>
-        <div class="info-line ${item.closed_days.includes("⚠️") ? "warn" : ""}"><span>📅</span><span>公休：${esc(item.closed_days)}</span></div>
-        ${priceHtml}
-      </div>
-      <p class="place-highlights">${esc(item.highlights)}</p>
-      ${votersHtml}
-      <div class="card-actions">
-        <button type="button" class="btn btn-vote ${v.iLoved ? "voted-love" : ""}" data-vote-id="${esc(item.id)}" data-vote-kind="love">
-          ${loveLabel} <span class="vote-cnt">${v.loveCount}</span>
-        </button>
-        <button type="button" class="btn btn-vote ${v.iLiked ? "voted-like" : ""}" data-vote-id="${esc(item.id)}" data-vote-kind="like">
-          ${likeLabel} <span class="vote-cnt">${v.likeCount}</span>
-        </button>
-        <a class="btn btn-maps" href="${esc(item.maps_url)}" target="_blank" rel="noopener">${item.category === "必買" ? "📍 地圖" : "📍 Google Maps"}</a>
-        ${item.category === "必買"
-          ? `<button type="button" class="btn btn-outline" style="padding:0 10px;" data-show-jp="${esc(item.name_jp)}" data-show-zh="${esc(item.name_zh_en)}" title="放大給店員看">🗣️</button>`
-          : ""}
+    <article class="place-card cat-${esc(item.category)} ${item.must_eat_locked ? "is-must-eat" : ""} ${isOpen ? "is-open" : ""}" data-cat-card-id="${esc(item.id)}">
+      <button type="button" class="stop-acc-head" data-toggle-cat-card="${esc(item.id)}" data-card-cat="${esc(item.category)}" aria-expanded="${isOpen}">
+        <div class="stop-acc-main">
+          <div class="stop-acc-meta">
+            ${isBooked ? `<span class="badge badge-booked-ok">${esc(bookedBadgeText)}</span>` : ""}
+            ${item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 指定必食</span>` : ""}
+            <span class="badge badge-cat-${esc(item.category)}">${esc(item.city)} · ${esc(item.area)}</span>
+            ${dayBadge}
+            ${!isBooked && item.booking_tier === "must" ? `<span class="badge badge-book-soft">📌 必預約</span>` : ""}
+            ${miniVotePill}
+          </div>
+          <h3 class="stop-card-title">${esc(item.name_zh_en)}</h3>
+          <p class="stop-card-sub">${esc(subLine)}</p>
+        </div>
+        <span class="stop-acc-chevron" aria-hidden="true">⌄</span>
+      </button>
+
+      <div class="stop-acc-body-wrap">
+        <div class="stop-acc-body-inner">
+          <div class="stop-acc-body">
+            ${item.booking_summary ? `<div class="booking-confirmed-box">🎫 訂位確認（${esc(item.booking_ref)}）：${esc(item.booking_summary)}</div>` : ""}
+            <div class="info-grid">
+              <div class="info-line"><span>🚃</span><span>${esc(item.nearest_station)}</span></div>
+              <div class="info-line"><span>⏰</span><span>${esc(item.opening_hours)}</span></div>
+              <div class="info-line ${item.closed_days.includes("⚠️") ? "warn" : ""}"><span>📅</span><span>公休：${esc(item.closed_days)}</span></div>
+              ${priceHtml}
+            </div>
+            <p class="place-highlights">${esc(item.highlights)}</p>
+            ${votersHtml}
+            <div class="card-actions">
+              <button type="button" class="btn btn-vote ${v.iLoved ? "voted-love" : ""}" data-vote-id="${esc(item.id)}" data-vote-kind="love">
+                ${loveLabel} <span class="vote-cnt">${v.loveCount}</span>
+              </button>
+              <button type="button" class="btn btn-vote ${v.iLiked ? "voted-like" : ""}" data-vote-id="${esc(item.id)}" data-vote-kind="like">
+                ${likeLabel} <span class="vote-cnt">${v.likeCount}</span>
+              </button>
+              <a class="btn btn-maps" href="${esc(item.maps_url)}" target="_blank" rel="noopener">${item.category === "必買" ? "📍 地圖" : "📍 Google Maps"}</a>
+              <button type="button" class="btn btn-outline" style="padding:0 10px;" data-show-jp="${esc(item.name_jp)}" data-show-zh="${esc(item.name_zh_en)}" title="放大給店員看">🗣️</button>
+            </div>
+          </div>
+        </div>
       </div>
     </article>
   `;
@@ -687,9 +712,22 @@ function renderCategoryList({ cat, stateObj, listId, countId, cityContainerId, s
 
   document.getElementById(countId).textContent = `顯示 ${rows.length} 筆`;
   const listEl = document.getElementById(listId);
-  listEl.innerHTML = rows.length
-    ? rows.map((it) => renderVoteCard(it, loveLabel, likeLabel)).join("")
-    : `<div class="empty-state">目前篩選條件下沒有符合的項目，試試切換地區或清空關鍵字！</div>`;
+  if (!rows.length) {
+    listEl.innerHTML = `<div class="empty-state">目前篩選條件下沒有符合的項目，試試切換地區或清空關鍵字！</div>`;
+    return;
+  }
+
+  const allOpen = rows.every((it) => uiState.openCatCards.has(it.id));
+  const rowIdsCsv = rows.map((it) => it.id).join(",");
+  listEl.innerHTML = `
+    <div class="cat-list-bar">
+      <span class="cat-list-hint">👆 點擊任一張卡片展開詳情與投票</span>
+      <button type="button" class="btn-toggle-all" data-toggle-all-cat="${esc(cat)}" data-visible-ids="${esc(rowIdsCsv)}">
+        ${allOpen ? "全部收合" : "展開全部"}
+      </button>
+    </div>
+    ${rows.map((it) => renderVoteCard(it, loveLabel, likeLabel)).join("")}
+  `;
 }
 
 function renderCategoryViews() {
@@ -1347,6 +1385,39 @@ function bindEvents() {
         dayObj.stops.forEach((_, i) => openSet.add(i));
       }
       renderItinerary();
+      return;
+    }
+
+    // Collapsible category card toggle (必去 / 必食 / 必買)
+    const catCardBtn = t.closest("[data-toggle-cat-card]");
+    if (catCardBtn) {
+      const id = catCardBtn.dataset.toggleCatCard;
+      const cat = catCardBtn.dataset.cardCat;
+      if (uiState.openCatCards.has(id)) uiState.openCatCards.delete(id);
+      else uiState.openCatCards.add(id);
+      const nowOpen = uiState.openCatCards.has(id);
+      const card = catCardBtn.closest(".place-card");
+      if (card) card.classList.toggle("is-open", nowOpen);
+      catCardBtn.setAttribute("aria-expanded", String(nowOpen));
+      const allBtn = document.querySelector(`[data-toggle-all-cat="${cat}"]`);
+      if (allBtn) {
+        const ids = (allBtn.dataset.visibleIds || "").split(",").filter(Boolean);
+        allBtn.textContent = ids.length && ids.every((x) => uiState.openCatCards.has(x)) ? "全部收合" : "展開全部";
+      }
+      return;
+    }
+
+    // Expand / collapse all visible cards in a category tab
+    const catAllBtn = t.closest("[data-toggle-all-cat]");
+    if (catAllBtn) {
+      const ids = (catAllBtn.dataset.visibleIds || "").split(",").filter(Boolean);
+      const allOpen = ids.length > 0 && ids.every((x) => uiState.openCatCards.has(x));
+      if (allOpen) {
+        ids.forEach((x) => uiState.openCatCards.delete(x));
+      } else {
+        ids.forEach((x) => uiState.openCatCards.add(x));
+      }
+      renderCategoryViews();
       return;
     }
 

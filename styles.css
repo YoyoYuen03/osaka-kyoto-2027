@@ -682,14 +682,64 @@ body {
   line-height: 1.48;
 }
 
-/* Shared Place Card Typography & Badges */
+/* Shared Place Card Typography & Collapsible Category Cards */
+.cat-list-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 2px 10px;
+}
+
+.cat-list-hint {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
 .place-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-  padding: 14px;
-  margin-bottom: 11px;
+  border-left: 4px solid #D5CEC0;
+  border-radius: 16px;
+  padding: 0;
+  margin-bottom: 10px;
   box-shadow: var(--shadow-card);
+  transition: box-shadow 0.18s ease;
+}
+
+.place-card.cat-必去 { border-left-color: var(--matcha); }
+.place-card.cat-必食 { border-left-color: #C97A63; }
+.place-card.cat-必買 { border-left-color: var(--ochre); }
+
+.place-card.is-must-eat {
+  background: linear-gradient(180deg, #FEF7F4 0%, #FCEEE8 100%);
+  border-color: #EBC3B7;
+  border-left-color: #B83A2D;
+}
+
+.place-card.is-must-eat .place-highlights {
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.place-card.is-open {
+  box-shadow: 0 4px 14px rgba(34, 33, 30, 0.07);
+}
+
+.place-card.is-open .stop-acc-chevron {
+  transform: rotate(180deg);
+  background: rgba(34, 33, 30, 0.09);
+}
+
+.place-card.is-open .stop-acc-body-wrap {
+  grid-template-rows: 1fr;
+}
+
+.badge-vote-mini {
+  background: #FFF1F0;
+  color: #B83A2D;
+  border: 1px solid #F2C9C4;
+  font-weight: 700;
 }
 
 .card-badges {
