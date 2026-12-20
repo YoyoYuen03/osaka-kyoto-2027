@@ -285,6 +285,8 @@ let uiState = {
   activeDay: 1,
   openStopsByDay: {},
   memoOpenByDay: {},
+  openMallSubCards: new Set(),
+  mallFilterByStop: {},
   openCatCards: new Set(),
   mustGo: { city: "全部", status: "全部", q: "" },
   mustEat: { city: "全部", status: "全部", q: "", sort: "default" },
@@ -470,6 +472,126 @@ function getDayOpenSet(dayNum) {
   return uiState.openStopsByDay[dayNum];
 }
 
+function getBuyerBadgeMeta(buyersArr) {
+  const arr = Array.isArray(buyersArr) && buyersArr.length ? buyersArr : ["共用"];
+  const label = arr.join(" & ");
+  if (arr.length > 1) return { label, cls: "buyer-multi" };
+  if (arr[0] === "Kelly") return { label, cls: "buyer-kelly" };
+  if (arr[0] === "Yoyo") return { label, cls: "buyer-yoyo" };
+  if (arr[0] === "Tiffany") return { label, cls: "buyer-tiffany" };
+  return { label: "共用", cls: "buyer-shared" };
+}
+
+function renderMallShoppingSection(stop, dayNum) {
+  const mallList = Array.isArray(stop.mall_items) ? stop.mall_items : [];
+  if (!mallList.length) return "";
+
+  const stopKey = `${dayNum}:${stop.item_id}`;
+  const validEntries = mallList
+    .map((m) => ({ shop: m.shop, item: ITEM_MAP[m.item_id] }))
+    .filter((x) => !!x.item);
+  if (!validEntries.length) return "";
+
+  const total = validEntries.length;
+  const bought = validEntries.filter((x) => isItemDone(x.item.id)).length;
+  const unbought = total - bought;
+  const pct = Math.round((bought / total) * 100);
+  const activeFilter = uiState.mallFilterByStop[stopKey] || "全部";
+
+  const hasKelly = validEntries.some((x) => (x.item.buyers || []).includes("Kelly"));
+  const hasYoyo = validEntries.some((x) => (x.item.buyers || []).includes("Yoyo"));
+  const hasTiffany = validEntries.some((x) => (x.item.buyers || []).includes("Tiffany"));
+
+  const filterOpts = [
+    { key: "全部", label: `全部 (${total})` },
+    { key: "未買", label: `未買 (${unbought})` },
+  ];
+  if (hasKelly) filterOpts.push({ key: "Kelly", label: "Kelly" });
+  if (hasTiffany) filterOpts.push({ key: "Tiffany", label: "Tiffany" });
+  if (hasYoyo) filterOpts.push({ key: "Yoyo", label: "Yoyo" });
+
+  const filtered = validEntries.filter((x) => {
+    if (activeFilter === "未買") return !isItemDone(x.item.id);
+    if (activeFilter === "Kelly" || activeFilter === "Tiffany" || activeFilter === "Yoyo") {
+      return (x.item.buyers || []).includes(activeFilter);
+    }
+    return true;
+  });
+
+  const subCardsHtml = filtered.length
+    ? filtered
+        .map(({ shop, item: subItem }) => {
+          const subKey = `${stopKey}::${subItem.id}`;
+          const subOpen = uiState.openMallSubCards.has(subKey);
+          const subDone = isItemDone(subItem.id);
+          const bMeta = getBuyerBadgeMeta(subItem.buyers);
+          const priceText = subItem.ref_price_jpy ? `約 ${fmtJpy(subItem.ref_price_jpy)}` : "";
+
+          return `
+            <div class="mall-sub-card ${subDone ? "is-done-sub" : ""} ${subOpen ? "is-open" : ""}">
+              <div class="mall-sub-row">
+                <label class="mall-sub-check" title="勾選標記為已買（全站雲端同步）">
+                  <input type="checkbox" data-toggle-item-done="${esc(subItem.id)}" data-done-label="已買" ${subDone ? "checked" : ""} />
+                  <span>已買</span>
+                </label>
+                <button type="button" class="mall-sub-head" data-toggle-mall-sub="${esc(subKey)}" aria-expanded="${subOpen}">
+                  <div class="mall-sub-main">
+                    <div class="mall-sub-tags">
+                      <span class="mall-shop-tag">📍 ${esc(shop)}</span>
+                      <span class="mall-buyer-tag ${bMeta.cls}">${esc(bMeta.label)}</span>
+                      ${priceText ? `<span class="mall-price-tag num">${esc(priceText)}</span>` : ""}
+                    </div>
+                    <div class="mall-sub-title">${esc(subItem.name_zh_en)}</div>
+                  </div>
+                  <span class="mall-sub-chevron" aria-hidden="true">▾</span>
+                </button>
+              </div>
+              <div class="mall-sub-body-wrap">
+                <div class="mall-sub-body-inner">
+                  <div class="mall-sub-body">
+                    <div class="mall-sub-jp-box">
+                      <div style="min-width:0;">
+                        <div class="mall-sub-jp-label">🇯🇵 日文原名</div>
+                        <div class="mall-sub-jp-text">${esc(subItem.name_jp)}</div>
+                      </div>
+                      <button type="button" class="btn-mini-staff" data-show-jp="${esc(subItem.name_jp)}" data-show-zh="${esc(subItem.name_zh_en)}">🗣️ 給店員看</button>
+                    </div>
+                    <p class="mall-sub-note">${esc(subItem.highlights)}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("")
+    : `<div class="mall-sub-empty">🎉 此篩選條件下的商品都已經買完囉！</div>`;
+
+  return `
+    <div class="mall-shop-section">
+      <div class="mall-shop-head">
+        <span class="mall-shop-title">🛍️ 館內可買必買清單（勾選跨商場同步）</span>
+        <span class="mall-shop-progress-text num ${bought === total ? "all-done" : ""}">已買 ${bought} / ${total}</span>
+      </div>
+      <div class="mall-progress-track">
+        <div class="mall-progress-fill" style="width:${pct}%"></div>
+      </div>
+      <div class="mall-filter-row">
+        ${filterOpts
+          .map(
+            (opt) => `
+          <button type="button" class="mall-filter-pill ${activeFilter === opt.key ? "active" : ""}"
+            data-mall-filter-stop="${esc(stopKey)}" data-mall-filter-val="${esc(opt.key)}">
+            ${esc(opt.label)}
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+      <div class="mall-sub-list">${subCardsHtml}</div>
+    </div>
+  `;
+}
+
 function renderItinerary() {
   renderDayStrip();
   const dayObj = TRIP.days.find((d) => d.day === uiState.activeDay) || TRIP.days[0];
@@ -511,6 +633,14 @@ function renderItinerary() {
       const displayTitle = stop.card_title || item.name_zh_en;
       const needsBookPill = !isBooked && (item.booking_tier === "must" || item.booking_tier === "recommended");
 
+      const mallEntries = (Array.isArray(stop.mall_items) ? stop.mall_items : []).filter((m) => !!ITEM_MAP[m.item_id]);
+      const mallTotal = mallEntries.length;
+      const mallBought = mallTotal ? mallEntries.filter((m) => isItemDone(m.item_id)).length : 0;
+      const mallBadgeHtml = mallTotal
+        ? `<span class="badge-mall-count num ${mallBought === mallTotal ? "all-done" : ""}">🛍️ 可買 ${mallTotal} 樣${mallBought > 0 ? `（已買 ${mallBought}）` : ""}</span>`
+        : "";
+      const mallSectionHtml = mallTotal ? renderMallShoppingSection(stop, dayObj.day) : "";
+
       return `
         <article class="stop-card cat-${esc(item.category)} ${mealMeta ? mealMeta.cls : ""} ${isOpen ? "is-open" : ""} ${isDone ? "is-done-card" : ""}" data-stop-idx="${idx}">
           <div class="stop-acc-row">
@@ -523,6 +653,7 @@ function renderItinerary() {
                 <div class="stop-acc-meta">
                   <span class="time-badge num">${emoji} ${esc(stop.time)}</span>
                   <span class="stop-dur">約 ${esc(stop.duration)}</span>
+                  ${mallBadgeHtml}
                   ${stop.group_tag ? `<span class="badge badge-split-group">${esc(stop.group_tag)}</span>` : ""}
                   ${isBooked ? `<span class="badge badge-booked-ok">${esc(bookedBadgeText)}</span>` : ""}
                   ${!isBooked && item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 必食</span>` : ""}
@@ -558,6 +689,8 @@ function renderItinerary() {
                   <a class="btn btn-maps" href="${esc(item.maps_url)}" target="_blank" rel="noopener">📍 開啟 Google Maps 導航</a>
                   <button type="button" class="btn btn-outline" data-show-jp="${esc(item.name_jp)}" data-show-zh="${esc(displayTitle)}">🗣️ 給店員看</button>
                 </div>
+
+                ${mallSectionHtml}
               </div>
             </div>
           </div>
@@ -2096,6 +2229,29 @@ function bindEvents() {
       } else {
         dayObj.stops.forEach((_, i) => openSet.add(i));
       }
+      renderItinerary();
+      return;
+    }
+
+    // Nested mall shopping sub-card accordion toggle
+    const mallSubBtn = t.closest("[data-toggle-mall-sub]");
+    if (mallSubBtn) {
+      const key = mallSubBtn.dataset.toggleMallSub;
+      if (uiState.openMallSubCards.has(key)) uiState.openMallSubCards.delete(key);
+      else uiState.openMallSubCards.add(key);
+      const nowOpen = uiState.openMallSubCards.has(key);
+      const subCard = mallSubBtn.closest(".mall-sub-card");
+      if (subCard) subCard.classList.toggle("is-open", nowOpen);
+      mallSubBtn.setAttribute("aria-expanded", String(nowOpen));
+      return;
+    }
+
+    // Per-mall shopping filter pills (全部 / 未買 / Kelly / Tiffany / Yoyo)
+    const mallFilterBtn = t.closest("[data-mall-filter-stop]");
+    if (mallFilterBtn) {
+      const stopKey = mallFilterBtn.dataset.mallFilterStop;
+      const val = mallFilterBtn.dataset.mallFilterVal;
+      uiState.mallFilterByStop[stopKey] = val;
       renderItinerary();
       return;
     }

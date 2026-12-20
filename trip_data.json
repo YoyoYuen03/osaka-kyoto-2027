@@ -94,7 +94,8 @@
           "duration": "25分",
           "transit": "酒店放完行李後，由「梅小路京都西站」搭 JR 嵯峨野線（約 2 分）至「京都站」＋步行 3 分至伊勢丹 B1F",
           "note": "出示護照與預購 Email 取貨（不可退稅）；先取茶再輕鬆逛京都站！",
-          "card_title": "取茶-抹茶預購：丸久小山園（伊勢丹 B1F）"
+          "card_title": "取茶-抹茶預購：丸久小山園（伊勢丹 B1F）",
+          "mall_items": []
         },
         {
           "item_id": "KY-002",
@@ -102,7 +103,8 @@
           "duration": "25分",
           "transit": "JR 京都伊勢丹 B1F 隔壁櫃位步行 1 分",
           "note": "每人限購 5 罐（同品項最多 2 罐），可辦退稅",
-          "card_title": "購物-宇治茶：上林春松本店（伊勢丹 B1F）"
+          "card_title": "購物-宇治茶：上林春松本店（伊勢丹 B1F）",
+          "mall_items": []
         },
         {
           "item_id": "KY-003",
@@ -110,7 +112,81 @@
           "duration": "35分",
           "transit": "伊勢丹 B1F 搭手扶梯至 3F SUVACO（步行約 3 分）",
           "note": "買人氣抹茶粉或吃生茶凍，順逛京都站伊勢丹／Porta Shopping，留胃口上 11F 吃壽喜燒！",
-          "card_title": "甜品＆購物：中村藤吉 京都站店"
+          "card_title": "甜品＆購物：中村藤吉 京都站店",
+          "mall_items": [
+            {
+              "item_id": "KY-054",
+              "shop": "伊勢丹 B1F"
+            },
+            {
+              "item_id": "KY-053",
+              "shop": "伊勢丹 B1F"
+            },
+            {
+              "item_id": "KY-052",
+              "shop": "京都站店"
+            },
+            {
+              "item_id": "JP-006",
+              "shop": "京都站伴手禮"
+            },
+            {
+              "item_id": "JP-032",
+              "shop": "京都 Porta"
+            },
+            {
+              "item_id": "JP-031",
+              "shop": "京都 Porta"
+            },
+            {
+              "item_id": "OS-067",
+              "shop": "Porta B2F"
+            },
+            {
+              "item_id": "JP-011",
+              "shop": "Porta 3COINS"
+            },
+            {
+              "item_id": "JP-065",
+              "shop": "Porta 3COINS"
+            },
+            {
+              "item_id": "JP-066",
+              "shop": "Porta 3COINS"
+            },
+            {
+              "item_id": "JP-073",
+              "shop": "Porta 3COINS"
+            },
+            {
+              "item_id": "JP-015",
+              "shop": "Porta JINS"
+            },
+            {
+              "item_id": "JP-029",
+              "shop": "Porta Tutuanna"
+            },
+            {
+              "item_id": "JP-056",
+              "shop": "Porta Maison de FLEUR"
+            },
+            {
+              "item_id": "JP-017",
+              "shop": "伊勢丹專櫃"
+            },
+            {
+              "item_id": "JP-062",
+              "shop": "伊勢丹專櫃"
+            },
+            {
+              "item_id": "JP-063",
+              "shop": "伊勢丹專櫃"
+            },
+            {
+              "item_id": "JP-076",
+              "shop": "伊勢丹專櫃"
+            }
+          ]
         },
         {
           "item_id": "KY-004",
@@ -118,7 +194,8 @@
           "duration": "20分",
           "transit": "直奔京都站「八條口」近鐵名店街 みやこみち 內（步行約 5 分；⚠️別走錯去只賣手信的京小町店！順逛旁 KY-009 Yojiya）",
           "note": "⚠️京都站僅八條口店有賣現刷焙茶拿鐵＆白熊焙茶雪糕，另可買焙茶長崎蛋糕！",
-          "card_title": "焙茶專門：HOHO HOJICHA（八條口店）"
+          "card_title": "焙茶專門：HOHO HOJICHA（八條口店）",
+          "mall_items": []
         },
         {
           "item_id": "KY-040",
@@ -127,7 +204,8 @@
           "meal_type": "dinner",
           "transit": "京都站直結 JR 京都伊勢丹搭電梯直上 11F（步行約 3 分）",
           "note": "⭐ 指定必食晚餐！百年京都黑毛和牛壽喜燒，眺望京都塔夜景（L.O. 21:00，建議提前預約）",
-          "card_title": "晚餐-壽喜燒：モリタ屋"
+          "card_title": "晚餐-壽喜燒：モリタ屋",
+          "mall_items": []
         },
         {
           "item_id": "KY-008",
@@ -135,7 +213,8 @@
           "duration": "25分",
           "transit": "伊勢丹下樓出京都站中央口步行約 3 分至京都塔 Sando 1F（開至 21:00）",
           "note": "飯後甜點！售票機買券吃 ¥250 京都塔造型濃抹茶冰棒",
-          "card_title": "甜品-抹茶冰棒：MALEBRANCHE 京都塔"
+          "card_title": "甜品-抹茶冰棒：MALEBRANCHE 京都塔",
+          "mall_items": []
         },
         {
           "item_id": "KY-011",
@@ -144,7 +223,8 @@
           "meal_type": "supper",
           "transit": "京都塔 Sando 步行約 3 分至京都站前全家超商內（喝完搭 JR 嵯峨野線 京都→梅小路京都西 約 2 分＋步行 1 分回酒店）",
           "note": "買全家炸雞免費噴槍炙燒配 ¥500 威士忌，微醺搭 1 站 JR 回酒店！",
-          "card_title": "宵夜-超商酒吧：BAR お酒の美術館"
+          "card_title": "宵夜-超商酒吧：BAR お酒の美術館",
+          "mall_items": []
         }
       ]
     },
@@ -165,7 +245,8 @@
           "meal_type": "breakfast",
           "transit": "先由 Day 1 酒店步行 2 分寄放行李於隔壁「花傳抄」，再步行 1 分至梅小路公園星巴克",
           "note": "梅小路公園晨間咖啡早餐，07:00 即營業",
-          "card_title": "早餐-咖啡：星巴克 梅小路公園店"
+          "card_title": "早餐-咖啡：星巴克 梅小路公園店",
+          "mall_items": []
         },
         {
           "item_id": "KY-020",
@@ -173,7 +254,8 @@
           "duration": "70分",
           "transit": "於「梅小路公園・JR梅小路京都西駅前」搭京都市巴士 207 系統（約 28–30 分）至「清水道」下車＋步行上坡約 10 分（備選：JR 嵯峨野線 2 分至京都站轉市巴士 206／86 約 15 分）",
           "note": "趁團客到達前拍空景清水舞台與音羽瀑布",
-          "card_title": "景點-世界遺產：清水寺"
+          "card_title": "景點-世界遺產：清水寺",
+          "mall_items": []
         },
         {
           "item_id": "KY-021",
@@ -181,7 +263,8 @@
           "duration": "35分",
           "transit": "由清水寺正門沿三年坂下坡步行約 8 分進入二寧坂",
           "note": "古色古香木造町家街景散步拍照",
-          "card_title": "散步-石板老街：二寧坂（二年坂）"
+          "card_title": "散步-石板老街：二寧坂（二年坂）",
+          "mall_items": []
         },
         {
           "item_id": "KY-051",
@@ -189,7 +272,8 @@
           "duration": "15分",
           "transit": "三年坂→二寧坂下坡正路上（東山区清水3-316-4，10:00 開門）",
           "note": "Threads 爆紅必買伴手禮！試吃＆掃貨「京らー油ふりかけ」京都辣油九條蔥香鬆（¥648/包，配白飯＋生蛋黃神級美味）",
-          "card_title": "伴手禮-辣油香鬆：おちゃのこさいさい（產寧坂）"
+          "card_title": "伴手禮-辣油香鬆：おちゃのこさいさい（產寧坂）",
+          "mall_items": []
         },
         {
           "item_id": "KY-022",
@@ -197,7 +281,8 @@
           "duration": "30分",
           "transit": "由産寧坂步行約 3 分至二寧坂（10:30 開門；順逛旁 KY-023 伊藤久右衛門）",
           "note": "現刷冰抹茶拿鐵＋抹茶冰淇淋（推薦 1–3 分糖）",
-          "card_title": "抹茶拿鐵：GOKAGO KYOTO"
+          "card_title": "抹茶拿鐵：GOKAGO KYOTO",
+          "mall_items": []
         },
         {
           "item_id": "KY-024",
@@ -205,7 +290,8 @@
           "duration": "20分",
           "transit": "由 GOKAGO 步行約 4 分至清水道旁",
           "note": "必掃「HJ Hojicha」焙茶粉！",
-          "card_title": "焙茶粉必買：八十八良葉舎 清水店"
+          "card_title": "焙茶粉必買：八十八良葉舎 清水店",
+          "mall_items": []
         },
         {
           "item_id": "KY-025",
@@ -213,7 +299,8 @@
           "duration": "25分",
           "transit": "沿路下坡步行約 5 分至八坂塔旁",
           "note": "必買黃豆粉＋抹茶綜合現做蕨餅",
-          "card_title": "和菓子-現做蕨餅：峯嵐堂 八坂店"
+          "card_title": "和菓子-現做蕨餅：峯嵐堂 八坂店",
+          "mall_items": []
         },
         {
           "item_id": "KY-041",
@@ -222,7 +309,8 @@
           "meal_type": "lunch",
           "transit": "由八坂塔步行約 8–10 分進入祇園北側（順逛 KY-027 Yojiya 祇園本店）",
           "note": "✅ 已訂位成功（13:00｜3名｜SelectType 桌席 3–4名様）！京都超人氣和牛火山丼！",
-          "card_title": "午餐-和牛：和牛火山 おあがり 祇園店"
+          "card_title": "午餐-和牛：和牛火山 おあがり 祇園店",
+          "mall_items": []
         },
         {
           "item_id": "KY-029",
@@ -230,7 +318,8 @@
           "duration": "60分",
           "transit": "由祇園步行 5 分至京阪「祇園四條站」→ 搭 1 站至「三條站」（2 分）轉地下鐵東西線至「烏丸御池站」（4 分）南改札直結，全程約 15–18 分（順逛同館 KY-028 LE LABO）",
           "note": "2026/12 全新開幕全球首間 Matcha Kitsuné！",
-          "card_title": "抹茶＆香氛：Matcha Kitsuné 新風館"
+          "card_title": "抹茶＆香氛：Matcha Kitsuné 新風館",
+          "mall_items": []
         },
         {
           "item_id": "KY-031",
@@ -238,7 +327,8 @@
           "duration": "45分",
           "transit": "由新風館步行約 7 分至西洞院店（週日營業至 18:00）",
           "note": "補貨丸久小山園西洞院限定茶品，亦可於茶房「元庵」吃抹茶蛋糕捲",
-          "card_title": "抹茶補貨：丸久小山園 西洞院店"
+          "card_title": "抹茶補貨：丸久小山園 西洞院店",
+          "mall_items": []
         },
         {
           "item_id": "KY-037",
@@ -246,7 +336,69 @@
           "duration": "150分",
           "transit": "步行 7 分至烏丸御池站搭地下鐵烏丸線 1 站至「四條站」（2 分）→ 轉阪急京都線 1 站至「京都河原町站」（2 分）＋步行 5 分；順逛河原町高島屋、錦市場（若漏買辣油香鬆，錦市場內亦有おちゃのこさいさい分店開至 17:30！）",
           "note": "Kelly & Tiffany 試聞 BYREDO 新香，悠閒逛河原町商圈至 19:20 再搭地鐵回京都站！",
-          "card_title": "購物-香水＆百貨：BYREDO 京都 BAL"
+          "card_title": "購物-香水＆百貨：BYREDO 京都 BAL",
+          "mall_items": [
+            {
+              "item_id": "JP-028",
+              "shop": "京都 BAL"
+            },
+            {
+              "item_id": "JP-039",
+              "shop": "京都 BAL MUJI"
+            },
+            {
+              "item_id": "KY-052",
+              "shop": "京都高島屋 3F"
+            },
+            {
+              "item_id": "KY-054",
+              "shop": "京都高島屋 B1F"
+            },
+            {
+              "item_id": "KY-051",
+              "shop": "錦市場分店"
+            },
+            {
+              "item_id": "JP-014",
+              "shop": "藤井大丸 1F"
+            },
+            {
+              "item_id": "JP-017",
+              "shop": "京都高島屋"
+            },
+            {
+              "item_id": "JP-058",
+              "shop": "京都高島屋"
+            },
+            {
+              "item_id": "JP-044",
+              "shop": "京都高島屋"
+            },
+            {
+              "item_id": "JP-052",
+              "shop": "京都高島屋"
+            },
+            {
+              "item_id": "JP-076",
+              "shop": "京都高島屋"
+            },
+            {
+              "item_id": "JP-062",
+              "shop": "京都高島屋"
+            },
+            {
+              "item_id": "JP-019",
+              "shop": "京都高島屋"
+            },
+            {
+              "item_id": "JP-055",
+              "shop": "京都高島屋"
+            },
+            {
+              "item_id": "JP-072",
+              "shop": "京都高島屋"
+            }
+          ]
         },
         {
           "item_id": "KY-042",
@@ -255,7 +407,8 @@
           "meal_type": "dinner",
           "transit": "由河原町步行至地下鐵「四條站」搭烏丸線至「京都站」（約 3 分）＋步行 3–4 分抵「花たぬき 京都駅前店」（飯後步 3 分至京都站搭 JR 嵯峨野線 1 站 2 分秒回梅小路花傳抄泡溫泉！）",
           "note": "✅ 已訂位成功（20:00～｜3名｜花たぬき 京都駅前店｜禁煙桌席／掘りごたつ）！吃完 2 分鐘火車秒回飯店泡溫泉！",
-          "card_title": "晚餐-大阪燒：花たぬき 京都駅前店"
+          "card_title": "晚餐-大阪燒：花たぬき 京都駅前店",
+          "mall_items": []
         }
       ]
     },
@@ -276,7 +429,8 @@
           "meal_type": "breakfast",
           "transit": "下榻酒店內直達 2F 食事処「山紫庵」（06:30 起供應；用完餐 08:15 退房出發！）",
           "note": "🌅 酒店早餐！享用花傳抄超人氣約 80 種和洋京風自助早餐，吃飽退房衝宇治！",
-          "card_title": "早餐-酒店自助餐：花傳抄 山紫庵"
+          "card_title": "早餐-酒店自助餐：花傳抄 山紫庵",
+          "mall_items": []
         },
         {
           "item_id": "KY-017",
@@ -284,7 +438,8 @@
           "duration": "40分",
           "transit": "08:15 退房 → JR 嵯峨野線（梅小路京都西→京都 2 分）寄放行李後，轉近鐵京都線普通／準急至「小倉站」（約 21 分）＋步行 7 分",
           "note": "搶購本店限定「巨椋の苑」與青嵐／五十鈴抹茶粉",
-          "card_title": "抹茶朝聖：丸久小山園 宇治本社"
+          "card_title": "抹茶朝聖：丸久小山園 宇治本社",
+          "mall_items": []
         },
         {
           "item_id": "KY-018",
@@ -292,7 +447,8 @@
           "duration": "20分",
           "transit": "由丸久小山園本社步行約 7 分至宇治小倉周邊（⚠️僅收現金）",
           "note": "買四方の薫、小倉山與濃厚焙じ茶ラテ袋裝粉",
-          "card_title": "抹茶採購：山政小山園"
+          "card_title": "抹茶採購：山政小山園",
+          "mall_items": []
         },
         {
           "item_id": "KY-019",
@@ -300,7 +456,8 @@
           "duration": "35分",
           "transit": "步行約 8 分至「JR小倉站」→ 搭 JR 奈良線 1 站至「JR宇治站」（約 3 分）＋步行 7 分至宇治妙樂（全程約 18 分）",
           "note": "宇治七茗園老舖（10:00 開門），限購 5 瓶、早到防售罄",
-          "card_title": "宇治七茗園：堀井七茗園"
+          "card_title": "宇治七茗園：堀井七茗園",
+          "mall_items": []
         },
         {
           "item_id": "KY-012",
@@ -308,7 +465,8 @@
           "duration": "65分",
           "transit": "由堀井七茗園步行約 10 分至平等院正門",
           "note": "世界遺產十圓硬幣建築，先抽鳳凰堂內部拝観場次",
-          "card_title": "景點-世界遺產：宇治 平等院"
+          "card_title": "景點-世界遺產：宇治 平等院",
+          "mall_items": []
         },
         {
           "item_id": "KY-013",
@@ -317,7 +475,8 @@
           "meal_type": "lunch",
           "transit": "由平等院步行約 10 分至 JR 宇治站前（建議先抽整理券，順逛 KY-015 HOHO 本店）",
           "note": "☀️ 宇治午餐！品嚐抹茶蕎麥麵＆本店限定竹筒生茶凍，賣場可退稅無限購",
-          "card_title": "午餐-宇治茶房：中村藤吉 宇治本店"
+          "card_title": "午餐-宇治茶房：中村藤吉 宇治本店",
+          "mall_items": []
         },
         {
           "item_id": "KY-014",
@@ -325,7 +484,8 @@
           "duration": "50分",
           "transit": "由中村藤吉步行約 12 分往京阪宇治站方向（順看 KY-016 星巴克表參道）",
           "note": "1 月限定「草莓抹茶提拉米蘇」＆冬季草莓抹茶大福；約 15:30 搭 JR 奈良線回京都站取行李赴大阪！",
-          "card_title": "冬季抹茶甜品：伊藤久右衛門 宇治本店"
+          "card_title": "冬季抹茶甜品：伊藤久右衛門 宇治本店",
+          "mall_items": []
         },
         {
           "item_id": "OS-014",
@@ -334,7 +494,8 @@
           "meal_type": "dinner",
           "transit": "宇治搭 JR 奈良線（20 分）回京都取行李 → JR 新快速（29 分）抵大阪 → 御堂筋線（7 分）抵心齋橋入住「住一」放行李稍作休息 → 由長堀橋搭堺筋線 1 站至「日本橋站」（2 分）＋步行 7 分（飯後原路搭 1 站回民宿）",
           "note": "✅ 已訂位成功（20:15｜3人｜楽天ぐるなび已確認）！移師大阪首晚大啖神戶牛壽喜燒＆黑毛和牛涮涮鍋！",
-          "card_title": "晚餐-Shabushabu：大牧場 高津店"
+          "card_title": "晚餐-Shabushabu：大牧場 高津店",
+          "mall_items": []
         }
       ]
     },
@@ -354,7 +515,8 @@
           "duration": "50分",
           "transit": "住一步行 7 分至心齋橋站 → 搭御堂筋線至「梅田站」（約 7 分）＋步行 3 分至阪急梅田本店 B2F",
           "note": "10:00 開門搶艾許奶油費南雪／限量甜點，可順吃隔壁阪神 B2F OS-039 おこっぺ牛奶",
-          "card_title": "伴手禮-奶油甜點：ÉCHIRÉ 艾許奶油（阪急 B2F）"
+          "card_title": "伴手禮-奶油甜點：ÉCHIRÉ 艾許奶油（阪急 B2F）",
+          "mall_items": []
         },
         {
           "item_id": "OS-066",
@@ -362,7 +524,69 @@
           "duration": "35分",
           "transit": "阪急梅田本店 B2F 搭手扶梯直上同棟 1F バッグギャラリー（步 2 分免出館！）",
           "note": "實背挑選巴黎極簡小眾精品包（Cyme / Numéro Neuf 等），順看同棟 2F JP-017 Dior 2027 新唇蜜＆合併退稅！",
-          "card_title": "購物-精品包＆美妝：POLÈNE（阪急 1F）"
+          "card_title": "購物-精品包＆美妝：POLÈNE（阪急 1F）",
+          "mall_items": [
+            {
+              "item_id": "OS-042",
+              "shop": "B2F 甜點區"
+            },
+            {
+              "item_id": "JP-006",
+              "shop": "B1F 伴手禮"
+            },
+            {
+              "item_id": "JP-032",
+              "shop": "B1F 伴手禮"
+            },
+            {
+              "item_id": "JP-055",
+              "shop": "1F ANTEPRIMA"
+            },
+            {
+              "item_id": "JP-017",
+              "shop": "2F Dior"
+            },
+            {
+              "item_id": "JP-058",
+              "shop": "2F Dior"
+            },
+            {
+              "item_id": "JP-044",
+              "shop": "2F DECORTÉ"
+            },
+            {
+              "item_id": "JP-052",
+              "shop": "2F DECORTÉ"
+            },
+            {
+              "item_id": "JP-076",
+              "shop": "2F DECORTÉ"
+            },
+            {
+              "item_id": "JP-062",
+              "shop": "2F GIVENCHY"
+            },
+            {
+              "item_id": "JP-063",
+              "shop": "2F 植村秀"
+            },
+            {
+              "item_id": "JP-049",
+              "shop": "2F Celvoke"
+            },
+            {
+              "item_id": "JP-019",
+              "shop": "2F CHANEL"
+            },
+            {
+              "item_id": "JP-028",
+              "shop": "2F BYREDO"
+            },
+            {
+              "item_id": "JP-072",
+              "shop": "ReFa 專櫃"
+            }
+          ]
         },
         {
           "item_id": "OS-059",
@@ -371,7 +595,8 @@
           "meal_type": "lunch",
           "transit": "阪急梅田本店 1F 直接搭電梯上同棟 12F（步 2 分免出館！）",
           "note": "⭐ 指定必食午餐！yamaneya pasta fresca（山根屋自家製 Q 彈生義大利麵，11:30 前進場避開上班族排隊！）",
-          "card_title": "午餐-生義大利麵：yamaneya（山根屋）"
+          "card_title": "午餐-生義大利麵：yamaneya（山根屋）",
+          "mall_items": []
         },
         {
           "item_id": "OS-030",
@@ -379,7 +604,113 @@
           "duration": "130分",
           "transit": "由阪急梅田下樓步行約 4 分直結 JR 大阪站 LUCUA / LUCUA 1100 / LUCUA SOUTH",
           "note": "逛爆 10–13F 角色專區（10F THE★JOJO WORLD OSAKA、11F 吉伊卡哇、12F JUMP SHOP、13F Nintendo／Pokémon）！",
-          "card_title": "購物-動漫＆選品：LUCUA / LUCUA SOUTH"
+          "card_title": "購物-動漫＆選品：LUCUA / LUCUA SOUTH",
+          "mall_items": [
+            {
+              "item_id": "OS-067",
+              "shop": "LUCUA 1100 2F"
+            },
+            {
+              "item_id": "JP-014",
+              "shop": "LUCUA 1100 3F SHIRO"
+            },
+            {
+              "item_id": "JP-061",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-064",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-068",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-069",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-075",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-025",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-026",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-030",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-046",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-051",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-044",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-052",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-076",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-062",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-063",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "JP-072",
+              "shop": "3F @cosme OSAKA"
+            },
+            {
+              "item_id": "OS-068",
+              "shop": "LUCUA 8F track"
+            },
+            {
+              "item_id": "JP-011",
+              "shop": "LUCUA 8F 3COINS"
+            },
+            {
+              "item_id": "JP-065",
+              "shop": "LUCUA 8F 3COINS"
+            },
+            {
+              "item_id": "JP-066",
+              "shop": "LUCUA 8F 3COINS"
+            },
+            {
+              "item_id": "JP-073",
+              "shop": "LUCUA 8F 3COINS"
+            },
+            {
+              "item_id": "JP-018",
+              "shop": "館內 PLAZA"
+            },
+            {
+              "item_id": "JP-015",
+              "shop": "館內 JINS"
+            },
+            {
+              "item_id": "JP-056",
+              "shop": "Maison de FLEUR"
+            }
+          ]
         },
         {
           "item_id": "OS-038",
@@ -387,7 +718,8 @@
           "duration": "45分",
           "transit": "LUCUA 館內搭電梯至 5F（步 2 分，現場候位）",
           "note": "必吃冬季限定草莓奶油千層可麗餅蛋糕",
-          "card_title": "下午茶-水果千層：Afternoon Tea（LUCUA 5F）"
+          "card_title": "下午茶-水果千層：Afternoon Tea（LUCUA 5F）",
+          "mall_items": []
         },
         {
           "item_id": "OS-032",
@@ -395,7 +727,8 @@
           "duration": "75分",
           "transit": "由 LUCUA 步行約 7 分至茶屋町 6 層樓運動旗艦店（2026/8 新開幕）",
           "note": "超齊全潮鞋（On / HOKA / ASICS / SALOMON）、跑步與戶外裝備一次補齊（支援退稅）",
-          "card_title": "購物-運動旗艦店：Alpen OSAKA"
+          "card_title": "購物-運動旗艦店：Alpen OSAKA",
+          "mall_items": []
         },
         {
           "item_id": "OS-068",
@@ -403,7 +736,8 @@
           "duration": "50分",
           "transit": "由 Alpen 茶屋町步行約 7 分返回 JR 大阪站 LUCUA 8F（支援免稅！）",
           "note": "試聞必買金木犀香 track Oil No.3 天然護髮油，順手逛同樓層 8F 3COINS+plus 搶 JP-011 抽氣壓縮神器！",
-          "card_title": "購物-護髮油＆雜貨：track（LUCUA 8F）"
+          "card_title": "購物-護髮油＆雜貨：track（LUCUA 8F）",
+          "mall_items": []
         },
         {
           "item_id": "OS-067",
@@ -411,7 +745,8 @@
           "duration": "90分",
           "transit": "LUCUA 8F 下樓直通隔壁 LUCUA 1100 2F（步 3 分；時間超充裕，順逛 3F SHIRO、PLAZA 買 JP-018 FRAG. 油＆JINS 試戴腮紅眼鏡！）",
           "note": "免費試喝多款無咖啡因南非國寶茶＆花果茶伴手禮；19:45 結束步行 3 分直達 Umekita Green Place！",
-          "card_title": "購物-國寶茶＆香氛：H&F BELX（LUCUA 1100）"
+          "card_title": "購物-國寶茶＆香氛：H&F BELX（LUCUA 1100）",
+          "mall_items": []
         },
         {
           "item_id": "OS-034",
@@ -420,7 +755,8 @@
           "meal_type": "dinner",
           "transit": "由 LUCUA 1100 往北側步行僅約 3 分直達「うめきたグリーンプレイス 3F（305区画）」（大深町 5-1）",
           "note": "✅ 已訂位成功（20:00｜3名｜[Dine with Visa -10%] 梅田店限定工藝課程 ¥42,660 已預付！）",
-          "card_title": "晚餐-燒肉：うしごろ 梅田店"
+          "card_title": "晚餐-燒肉：うしごろ 梅田店",
+          "mall_items": []
         },
         {
           "item_id": "OS-065",
@@ -429,7 +765,8 @@
           "meal_type": "supper",
           "transit": "由うめきたグリーンプレイス步行約 10 分至北新地永樂大樓 1F（宵夜後步行 5 分至西梅田／梅田站搭御堂筋線約 7 分回心齋橋＋步行 7 分回民宿）",
           "note": "⭐ 指定必食・Day 4 宵夜！手打うどん 香川 北新地店（入味關西高湯關東煮＆超 Q 彈手打烏龍麵，營業至凌晨 02:30！）",
-          "card_title": "宵夜-關東煮：手打うどん 香川 北新地"
+          "card_title": "宵夜-關東煮：手打うどん 香川 北新地",
+          "mall_items": []
         }
       ]
     },
@@ -449,7 +786,8 @@
           "duration": "全日",
           "transit": "御堂筋線（心齋橋→難波 2 分）→ 轉阪神難波線（大阪難波→西九條 8 分）→ 轉 JR 夢咲線至「環球城站」（5 分）＋步行 5 分（全程約 35–40 分）",
           "note": "超級任天堂世界、咚奇剛國度、哈利波特、小小兵狂玩一整天",
-          "card_title": "全日樂園：日本環球影城 USJ"
+          "card_title": "全日樂園：日本環球影城 USJ",
+          "mall_items": []
         },
         {
           "item_id": "OS-054",
@@ -458,7 +796,8 @@
           "meal_type": "lunch",
           "transit": "超級任天堂世界園區內步行 2 分（須當日搶 QR 碼整理券）",
           "note": "☀️ USJ 園區午餐！必點瑪利歐漢堡、問號磚塊提拉米蘇與蘑菇湯",
-          "card_title": "午餐-園區餐廳：USJ 奇諾比奧咖啡店"
+          "card_title": "午餐-園區餐廳：USJ 奇諾比奧咖啡店",
+          "mall_items": []
         },
         {
           "item_id": "OS-013",
@@ -467,7 +806,8 @@
           "meal_type": "dinner",
           "transit": "JR 夢咲線（環球城→西九條 5 分）→ 轉阪神難波線直通近鐵至「近鐵日本橋站」（約 12 分）＋步行 3 分（全程約 35 分；飯後步行 10 分或搭堺筋線 1 站 2 分回長堀橋）",
           "note": "✅ 已訂位成功（TableCheck ID：53AC3M｜21:00｜3名｜3×[雪蟹]黑船套餐｜限時 2 小時）！玩完 USJ 大啖松葉蟹！",
-          "card_title": "晚餐-蟹料理：蟹かに城"
+          "card_title": "晚餐-蟹料理：蟹かに城",
+          "mall_items": []
         }
       ]
     },
@@ -487,7 +827,8 @@
           "duration": "115分",
           "transit": "08:00 出發：心齋橋搭御堂筋線直通北大阪急行至「箕面萱野站」（約 33 分，08:40 抵站）→ 8 號月台搭 09:00 首班阪急巴士至「勝尾寺」（約 20 分，單程 ¥800、⚠️無現金）",
           "note": "滿山滿谷紅色達摩必拍！集滿 6 個疊印章完成專屬明信片（⚠️蓋章務必對準邊框！）",
-          "card_title": "景點-達摩祈福：勝尾寺"
+          "card_title": "景點-達摩祈福：勝尾寺",
+          "mall_items": []
         },
         {
           "item_id": "OS-018",
@@ -496,7 +837,8 @@
           "meal_type": "lunch",
           "transit": "11:15 搭阪急巴士回箕面萱野（約 20 分）→ 御堂筋線直達「難波站」（約 35 分）＋步行 5 分至裏難波",
           "note": "⭐ 指定必食午餐！天婦羅定食專門 寅ノすみか（週四正常營業，明太子＆白飯吃到飽，午市至 15:00！）",
-          "card_title": "午餐-天婦羅：寅ノすみか"
+          "card_title": "午餐-天婦羅：寅ノすみか",
+          "mall_items": []
         },
         {
           "item_id": "OS-002",
@@ -504,7 +846,49 @@
           "duration": "95分",
           "transit": "由難波搭御堂筋線 1 站至「心齋橋站」（約 2 分）南改札直結（或由裏難波步行約 10 分）",
           "note": "心齋橋 PARCO（吉伊卡哇／吉卜力／選物＋3F OS-005 HARBS 水果千層）",
-          "card_title": "購物-潮流百貨：心齋橋 PARCO"
+          "card_title": "購物-潮流百貨：心齋橋 PARCO",
+          "mall_items": [
+            {
+              "item_id": "JP-008",
+              "shop": "9–11F HANDS"
+            },
+            {
+              "item_id": "JP-009",
+              "shop": "9–11F HANDS"
+            },
+            {
+              "item_id": "JP-018",
+              "shop": "9–11F HANDS"
+            },
+            {
+              "item_id": "JP-022",
+              "shop": "9–11F HANDS"
+            },
+            {
+              "item_id": "JP-026",
+              "shop": "9–11F HANDS"
+            },
+            {
+              "item_id": "JP-027",
+              "shop": "9–11F HANDS"
+            },
+            {
+              "item_id": "JP-050",
+              "shop": "9–11F HANDS"
+            },
+            {
+              "item_id": "JP-054",
+              "shop": "9–11F HANDS"
+            },
+            {
+              "item_id": "JP-064",
+              "shop": "9–11F HANDS"
+            },
+            {
+              "item_id": "JP-075",
+              "shop": "9–11F HANDS"
+            }
+          ]
         },
         {
           "item_id": "OS-003",
@@ -512,7 +896,61 @@
           "duration": "40分",
           "transit": "PARCO 館內連通隔壁大丸心齋橋店 B1F（步行約 2 分）",
           "note": "掃貨茅乃舍高湯包，可順上同棟 4F 逛 OS-069 Vivienne Westwood RED LABEL 合併退稅！",
-          "card_title": "必買-高湯＆服飾：茅乃舍（大丸心齋橋）"
+          "card_title": "必買-高湯＆服飾：茅乃舍（大丸心齋橋）",
+          "mall_items": [
+            {
+              "item_id": "OS-003",
+              "shop": "B1F 茅乃舍"
+            },
+            {
+              "item_id": "JP-014",
+              "shop": "SHIRO 專櫃"
+            },
+            {
+              "item_id": "JP-017",
+              "shop": "1F Dior"
+            },
+            {
+              "item_id": "JP-058",
+              "shop": "1F Dior"
+            },
+            {
+              "item_id": "JP-044",
+              "shop": "1F DECORTÉ"
+            },
+            {
+              "item_id": "JP-052",
+              "shop": "1F DECORTÉ"
+            },
+            {
+              "item_id": "JP-076",
+              "shop": "1F DECORTÉ"
+            },
+            {
+              "item_id": "JP-049",
+              "shop": "Celvoke"
+            },
+            {
+              "item_id": "JP-063",
+              "shop": "1F 植村秀"
+            },
+            {
+              "item_id": "JP-062",
+              "shop": "1F GIVENCHY"
+            },
+            {
+              "item_id": "JP-019",
+              "shop": "1F CHANEL"
+            },
+            {
+              "item_id": "JP-055",
+              "shop": "ANTEPRIMA"
+            },
+            {
+              "item_id": "JP-072",
+              "shop": "ReFa 專櫃"
+            }
+          ]
         },
         {
           "item_id": "OS-004",
@@ -520,7 +958,8 @@
           "duration": "55分",
           "transit": "由大丸心齋橋步行約 5 分至西心齋橋",
           "note": "挑選各國古硬幣現場打造 Kelly・Tiffany・Yoyo 三人專屬紀念戒指！",
-          "card_title": "體驗-客製硬幣戒：HISEKI 心齋橋店"
+          "card_title": "體驗-客製硬幣戒：HISEKI 心齋橋店",
+          "mall_items": []
         },
         {
           "item_id": "OS-022",
@@ -528,7 +967,8 @@
           "duration": "50分",
           "transit": "由 HISEKI 步行約 5 分至南船場（無休開至 20:00；順逛心齋橋 JP-015 JINS 試戴腮紅眼鏡！）",
           "note": "1 月寒冬必喝現場現刨濃郁熱巧克力飲品（OBRA 週四公休已改排 Day 8 週六！）",
-          "card_title": "甜品-熱巧克力：Melt Chocolate"
+          "card_title": "甜品-熱巧克力：Melt Chocolate",
+          "mall_items": []
         },
         {
           "item_id": "OS-071",
@@ -537,7 +977,8 @@
           "meal_type": "dinner",
           "transit": "先回住一放戰利品休息，再搭御堂筋線 1 站（心齋橋→難波 2 分）＋步行 4 分直達難波千日前 14-18 道具屋筋橫丁（飯後同路線回民宿）",
           "note": "✅ 已訂位成功（20:00｜3名｜僅預訂座位，系統費 ¥1,320 已付；小菜 お通し ¥440 含稅）！Google 4.6★ 裏難波人氣豬肉蔬菜串捲居酒屋！",
-          "card_title": "晚餐-蔬菜串卷：なるとや Ao"
+          "card_title": "晚餐-蔬菜串卷：なるとや Ao",
+          "mall_items": []
         }
       ]
     },
@@ -557,7 +998,37 @@
           "duration": "80分",
           "transit": "住一步行 7 分至心齋橋站 → 搭御堂筋線至「梅田站」（約 7 分）＋步行 4 分至 LINKS UMEDA / Grand Front",
           "note": "逛 LINKS 1–2F 超大 UNIQLO、Grand Front 北館 3–4F 超大 MUJI 與梅田連通商場",
-          "card_title": "購物-梅田商圈：LINKS / Grand Front"
+          "card_title": "購物-梅田商圈：LINKS / Grand Front",
+          "mall_items": [
+            {
+              "item_id": "JP-031",
+              "shop": "Grand Front"
+            },
+            {
+              "item_id": "JP-012",
+              "shop": "北館 3–4F MUJI"
+            },
+            {
+              "item_id": "JP-039",
+              "shop": "北館 3–4F MUJI"
+            },
+            {
+              "item_id": "JP-022",
+              "shop": "Yodobashi 梅田"
+            },
+            {
+              "item_id": "JP-054",
+              "shop": "Yodobashi 梅田"
+            },
+            {
+              "item_id": "JP-072",
+              "shop": "Yodobashi 梅田"
+            },
+            {
+              "item_id": "JP-027",
+              "shop": "旁・阪急三番街"
+            }
+          ]
         },
         {
           "item_id": "OS-060",
@@ -566,7 +1037,8 @@
           "meal_type": "lunch",
           "transit": "由 Grand Front 步行約 5 分至「阪急グランドビル」搭直達電梯上 30F（阪急 32 番街 空庭Dining）",
           "note": "✅ 已訂位成功（11:45｜3名｜僅預訂座位，系統費 ¥1,320 已付；餐費現場付＋另收服務費）！30F 高空景觀印度咖哩＆現烤牽絲起司烤餅！",
-          "card_title": "午餐-印度菜：Bindu（30F 高空景觀）"
+          "card_title": "午餐-印度菜：Bindu（30F 高空景觀）",
+          "mall_items": []
         },
         {
           "item_id": "OS-061",
@@ -574,7 +1046,8 @@
           "duration": "30分",
           "transit": "Bindu 用餐完搭電梯直下同棟「阪急グランドビル 1F」（步行 1 分！隔壁離れ 1F 就是 OS-073 MIGNON 迷你可頌！）",
           "note": "⭐ 指定必食甜點！grenier 焦糖千層酥（建議 2 人分食），隔壁可順買 OS-073 MIGNON ¥660 迷你可頌！",
-          "card_title": "甜品-焦糖千層酥：grenier 梅田店"
+          "card_title": "甜品-焦糖千層酥：grenier 梅田店",
+          "mall_items": []
         },
         {
           "item_id": "OS-031",
@@ -582,7 +1055,8 @@
           "duration": "75分",
           "transit": "由阪急グランドビル步行約 6 分至 JR 大阪站西口直結 KITTE 大阪",
           "note": "逛 2F 全日本各地物產館與人氣伴手禮（可順看 OS-040 / OS-041）",
-          "card_title": "購物-各地物產館：KITTE 大阪"
+          "card_title": "購物-各地物產館：KITTE 大阪",
+          "mall_items": []
         },
         {
           "item_id": "OS-044",
@@ -590,7 +1064,8 @@
           "duration": "60分",
           "transit": "由梅田步行約 10 分進入中崎町（或搭谷町線 東梅田→中崎町 1 站約 2 分＋步行 4 分）",
           "note": "人氣梨子 Logo 質感咖啡廳，品嚐手沖咖啡或酥脆千層可麗餅",
-          "card_title": "中崎町咖啡：neel 中崎町店"
+          "card_title": "中崎町咖啡：neel 中崎町店",
+          "mall_items": []
         },
         {
           "item_id": "OS-045",
@@ -598,7 +1073,8 @@
           "duration": "60分",
           "transit": "中崎町復古巷弄步行約 3 分（週五正常營業！17:30–19:45 可悠閒逛中崎町古著小店或梅田百貨補買戰利品）",
           "note": "機場登機證主題咖啡館，必點經典布丁與飛機拉花拿鐵",
-          "card_title": "中崎町咖啡：OSA COFFEE"
+          "card_title": "中崎町咖啡：OSA COFFEE",
+          "mall_items": []
         },
         {
           "item_id": "OS-062",
@@ -607,7 +1083,8 @@
           "meal_type": "dinner",
           "transit": "由中崎町步行約 4–5 分直達堂山町 8-16（或由東梅田站步行約 6 分，建議 19:50 抵達！）",
           "note": "✅ 已訂位成功（CT2T84U5AU｜3位｜20:00–22:30｜含無限暢飲 ¥9,800 套餐）！⚠️堂山店請備妥現金！",
-          "card_title": "晚餐-燒鳥：吾一 堂山店"
+          "card_title": "晚餐-燒鳥：吾一 堂山店",
+          "mall_items": []
         },
         {
           "item_id": "OS-011",
@@ -616,7 +1093,8 @@
           "meal_type": "supper",
           "transit": "吾一 22:30 結束後步行 6 分至東梅田／梅田站 → 搭御堂筋線至「心齋橋站」（約 7 分）＋步行 6 分抵鰻谷店（回民宿步行僅 5 分）",
           "note": "⭐ 指定必食・23:00 宵夜！仙台炭火厚切牛舌（開至 02:00；若吃完吾一太飽，也可照 Tiffany 攻略用 Uber Eats 外帶自取 ¥2,450 回住一享用！）",
-          "card_title": "宵夜-牛舌：吉次 鰻谷店"
+          "card_title": "宵夜-牛舌：吉次 鰻谷店",
+          "mall_items": []
         }
       ]
     },
@@ -637,7 +1115,8 @@
           "meal_type": "breakfast",
           "transit": "住一步行 7 分至心齋橋站 → 搭御堂筋線至「大國町站」（約 4 分）＋1 號出口步行 3 分",
           "note": "🌅 市場早餐！週六確定開市，現金大啖平價白草莓、哈密瓜與現切生魚片海鮮丼",
-          "card_title": "早餐-海鮮早市：大阪木津卸賣市場"
+          "card_title": "早餐-海鮮早市：大阪木津卸賣市場",
+          "mall_items": []
         },
         {
           "item_id": "OS-024",
@@ -645,7 +1124,8 @@
           "duration": "45分",
           "transit": "大國町站搭御堂筋線至「心齋橋站」（約 4 分）＋步行 3 分（⚠️11:00 開門排隊，買完剛好各自步行去 12:00 餐廳！）",
           "note": "週六正常營業！開門搶購現擠酥脆迷你卡士達泡芙",
-          "card_title": "排隊甜點-迷你泡芙：MooKEN 心齋橋"
+          "card_title": "排隊甜點-迷你泡芙：MooKEN 心齋橋",
+          "mall_items": []
         },
         {
           "item_id": "OS-063",
@@ -655,7 +1135,8 @@
           "group_tag": "👩🏻‍🤝‍👩🏻 Kelly & Tiffany 2位",
           "transit": "由心齋橋筋步行約 7 分至西心齋橋 2-6-7 s-Front 道頓堀 3F（或近難波站 25 號出口步行 4 分）",
           "note": "✅ 已訂位成功（TableCheck ID：SPCGRA｜Kelly & Tiffany 2位｜熟成壽司主廚精選套餐 ¥29,600）！",
-          "card_title": "午餐-Omakase：熟成鮨 利他"
+          "card_title": "午餐-Omakase：熟成鮨 利他",
+          "mall_items": []
         },
         {
           "item_id": "OS-064",
@@ -665,7 +1146,8 @@
           "group_tag": "⭐ Yoyo 專屬",
           "transit": "由心齋橋筋步行約 3 分直達心齋橋 PARCO（心齋橋站南改札直結）",
           "note": "⭐ Yoyo 專屬 12:00 兵分兩路！預約 JoJo Animation CAFE BY PARCO vol.1 12:00 場次，並順逛同館 THE★JOJO WORLD POP UP SHOP（展至 1/31）！",
-          "card_title": "午餐-主題Cafe：心齋橋PARCO JoJo CAFE"
+          "card_title": "午餐-主題Cafe：心齋橋PARCO JoJo CAFE",
+          "mall_items": []
         },
         {
           "item_id": "OS-026",
@@ -673,7 +1155,8 @@
           "duration": "30分",
           "transit": "三人於心齋橋會合後步行約 8 分至長堀橋站旁（買完順手步行 3 分提回民宿放！）",
           "note": "日式迷你可麗露（焙茶、抹茶紅豆、黑糖核桃），週六營業！",
-          "card_title": "伴手禮-迷你可麗露：カヌレ堂 長堀橋"
+          "card_title": "伴手禮-迷你可麗露：カヌレ堂 長堀橋",
+          "mall_items": []
         },
         {
           "item_id": "JP-008",
@@ -681,7 +1164,109 @@
           "duration": "90分",
           "transit": "心齋橋／難波步行逛街（PARCO HANDS、DAISO、3COINS、MUJI、藥妝；若要補逛梅田搭御堂筋線單程僅 7 分！）",
           "note": "最終採購補貨：足弓鞋墊、富士山抹茶搖搖杯、夾式直髮梳、旅行壓縮神器、花王定型噴霧、藥妝湊退稅",
-          "card_title": "最終退稅採購：心齋橋＆難波雜貨藥妝"
+          "card_title": "最終退稅採購：心齋橋＆難波雜貨藥妝",
+          "mall_items": [
+            {
+              "item_id": "JP-037",
+              "shop": "大國藥妝獨家"
+            },
+            {
+              "item_id": "JP-040",
+              "shop": "各大藥妝店"
+            },
+            {
+              "item_id": "JP-067",
+              "shop": "藥妝醫藥品區"
+            },
+            {
+              "item_id": "JP-071",
+              "shop": "藥妝保健區"
+            },
+            {
+              "item_id": "JP-078",
+              "shop": "藥妝醫藥品區"
+            },
+            {
+              "item_id": "JP-077",
+              "shop": "各大藥妝店"
+            },
+            {
+              "item_id": "JP-070",
+              "shop": "各大藥妝店"
+            },
+            {
+              "item_id": "JP-074",
+              "shop": "唐吉訶德/藥妝"
+            },
+            {
+              "item_id": "JP-045",
+              "shop": "唐吉訶德/藥妝"
+            },
+            {
+              "item_id": "JP-013",
+              "shop": "各大藥妝店"
+            },
+            {
+              "item_id": "JP-034",
+              "shop": "各大藥妝店"
+            },
+            {
+              "item_id": "JP-030",
+              "shop": "各大藥妝店"
+            },
+            {
+              "item_id": "JP-035",
+              "shop": "各大藥妝店"
+            },
+            {
+              "item_id": "JP-041",
+              "shop": "各大藥妝店"
+            },
+            {
+              "item_id": "JP-047",
+              "shop": "各大藥妝店"
+            },
+            {
+              "item_id": "JP-053",
+              "shop": "各大藥妝店"
+            },
+            {
+              "item_id": "JP-061",
+              "shop": "各大藥妝店"
+            },
+            {
+              "item_id": "JP-069",
+              "shop": "各大藥妝店"
+            },
+            {
+              "item_id": "JP-010",
+              "shop": "心齋橋 DAISO"
+            },
+            {
+              "item_id": "JP-036",
+              "shop": "心齋橋 DAISO"
+            },
+            {
+              "item_id": "JP-057",
+              "shop": "心齋橋 DAISO"
+            },
+            {
+              "item_id": "JP-048",
+              "shop": "Seria / DAISO"
+            },
+            {
+              "item_id": "JP-024",
+              "shop": "心齋橋 Converse"
+            },
+            {
+              "item_id": "JP-015",
+              "shop": "心齋橋 JINS"
+            },
+            {
+              "item_id": "JP-038",
+              "shop": "難波地下街"
+            }
+          ]
         },
         {
           "item_id": "OS-021",
@@ -689,7 +1274,8 @@
           "duration": "40分",
           "transit": "心齋橋周邊步行約 3 分（週六 13:00–19:00 正常營業，完美避開週四公休！）",
           "note": "品嚐超人氣宇治抹茶布丁＋抹茶冰淇淋淋醬＆宇治抹茶拿鐵",
-          "card_title": "抹茶咖啡廳：OBRA 心齋橋店"
+          "card_title": "抹茶咖啡廳：OBRA 心齋橋店",
+          "mall_items": []
         },
         {
           "item_id": "OS-025",
@@ -697,7 +1283,8 @@
           "duration": "65分",
           "transit": "步行約 5 分至 Cross Hotel Osaka 1F（心齋橋／道頓堀旁）",
           "note": "冬季必吃超澎湃草莓鮮奶油鬆餅／蛋糕（建議提前預約）",
-          "card_title": "下午茶-草莓鬆餅：TABLES CAFE"
+          "card_title": "下午茶-草莓鬆餅：TABLES CAFE",
+          "mall_items": []
         },
         {
           "item_id": "OS-070",
@@ -705,7 +1292,21 @@
           "duration": "70分",
           "transit": "由 Cross Hotel 步行約 10 分直達難波公園（或搭御堂筋線 心齋橋→難波 2 分＋步行 3 分）",
           "note": "✨ 免費漫步「なんば光旅」百萬球冬日燈海！必拍 2F 光之瀑布＆8F 空中花園（19:45 逛完步行僅 4 分進 New Babe！）",
-          "card_title": "夜景-冬日燈飾：難波公園「なんば光旅」"
+          "card_title": "夜景-冬日燈飾：難波公園「なんば光旅」",
+          "mall_items": [
+            {
+              "item_id": "JP-031",
+              "shop": "難波 Parks"
+            },
+            {
+              "item_id": "JP-021",
+              "shop": "難波 CITY 南館 2F"
+            },
+            {
+              "item_id": "JP-029",
+              "shop": "難波 CITY"
+            }
+          ]
         },
         {
           "item_id": "OS-020",
@@ -714,7 +1315,8 @@
           "meal_type": "dinner",
           "transit": "由難波公園步行僅約 4 分直達難波中 1-14-12（飯後步 3 分至難波站搭御堂筋線 1 站至心齋橋 2 分＋步行 7 分回住一打包！）",
           "note": "✅ 已訂位成功（20:00｜3名｜僅預訂座位，系統費 ¥1,320 已付；無服務費）！大阪最後一晚大啖低溫厚切林SPF炸豬排！",
-          "card_title": "晚餐-炸豬扒：New Babe 難波店"
+          "card_title": "晚餐-炸豬扒：New Babe 難波店",
+          "mall_items": []
         }
       ]
     },
@@ -735,7 +1337,8 @@
           "meal_type": "lunch",
           "transit": "10:00 退房寄放行李於住一民宿後，步行約 4–5 分直達南船場 2-7-31（建議 10:45 到場排第一輪！）→ 12:00 吃完回民宿取行李，搭御堂筋線（心齋橋→難波 2 分）步行 5 分至南海難波站，搭 12:30／13:00 特急 Rapi:t（約 38 分）直達關西機場！",
           "note": "⭐ 指定必食・Day 9 午餐！小麦と生きる道（Google 4.7 雞白湯拉麵＆肉拌麵，吃完直接出發去機場超從容！）",
-          "card_title": "午餐-拉麵：小麦と生きる道"
+          "card_title": "午餐-拉麵：小麦と生きる道",
+          "mall_items": []
         }
       ]
     }
@@ -1790,8 +2393,8 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "Yoyo",
-        "Tiffany"
+        "Tiffany",
+        "Yoyo"
       ],
       "ref_price_jpy": 14000
     },
@@ -2070,8 +2673,8 @@
       "scheduled_time": "16:40",
       "in_backup_pool": false,
       "buyers": [
-        "Tiffany",
-        "Kelly"
+        "Kelly",
+        "Tiffany"
       ],
       "ref_price_jpy": 26000
     },
@@ -2629,9 +3232,9 @@
       "scheduled_time": "16:25",
       "in_backup_pool": false,
       "buyers": [
-        "Yoyo",
+        "Kelly",
         "Tiffany",
-        "Kelly"
+        "Yoyo"
       ],
       "ref_price_jpy": 4500
     },
@@ -2848,7 +3451,7 @@
       "scheduled_time": "23:00",
       "in_backup_pool": false,
       "buyers": [
-        "共用"
+        "Tiffany"
       ],
       "ref_price_jpy": 2100
     },
@@ -3437,9 +4040,9 @@
       "scheduled_time": "12:45",
       "in_backup_pool": false,
       "buyers": [
-        "Yoyo",
+        "Kelly",
         "Tiffany",
-        "Kelly"
+        "Yoyo"
       ],
       "ref_price_jpy": 6000
     },
@@ -4214,7 +4817,7 @@
       "scheduled_time": "09:20",
       "in_backup_pool": false,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 500
     },
@@ -4431,7 +5034,9 @@
       "scheduled_time": "20:00",
       "in_backup_pool": false,
       "buyers": [
-        "共用"
+        "Kelly",
+        "Tiffany",
+        "Yoyo"
       ],
       "ref_price_jpy": 9800
     },
@@ -4462,7 +5067,8 @@
       "scheduled_time": "12:00",
       "in_backup_pool": false,
       "buyers": [
-        "共用"
+        "Kelly",
+        "Tiffany"
       ],
       "ref_price_jpy": 14800
     },
@@ -4493,7 +5099,9 @@
       "scheduled_time": "12:00",
       "in_backup_pool": false,
       "buyers": [
-        "共用"
+        "Kelly",
+        "Tiffany",
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -4741,7 +5349,8 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly",
+        "Tiffany"
       ],
       "ref_price_jpy": 0
     },
@@ -5051,7 +5660,8 @@
       "scheduled_time": "14:35",
       "in_backup_pool": false,
       "buyers": [
-        "共用"
+        "Kelly",
+        "Yoyo"
       ],
       "ref_price_jpy": 2420
     },
@@ -5237,8 +5847,8 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "Tiffany",
-        "Kelly"
+        "Kelly",
+        "Tiffany"
       ],
       "ref_price_jpy": 11200
     },
@@ -5455,7 +6065,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -5486,7 +6096,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -5517,7 +6127,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -5548,7 +6158,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 600
     },
@@ -5579,7 +6189,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -5610,7 +6220,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -5641,7 +6251,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 1900
     },
@@ -5672,7 +6282,8 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly",
+        "Yoyo"
       ],
       "ref_price_jpy": 2970
     },
@@ -5703,7 +6314,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -5734,7 +6345,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -5765,7 +6376,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -5796,7 +6407,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -5827,7 +6438,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -5858,7 +6469,9 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly",
+        "Tiffany",
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -5889,7 +6502,8 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly",
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -5920,7 +6534,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -5951,7 +6565,8 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly",
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -5982,7 +6597,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -6013,7 +6628,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 13182
     },
@@ -6044,7 +6659,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -6075,7 +6690,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -6106,7 +6721,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -6137,7 +6752,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -6168,7 +6783,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -6199,7 +6814,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -6230,7 +6845,8 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly",
+        "Yoyo"
       ],
       "ref_price_jpy": 3410
     },
@@ -6261,7 +6877,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -6292,7 +6908,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -6323,7 +6939,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -6354,7 +6970,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -6385,7 +7001,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -6416,7 +7032,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -6447,7 +7063,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -6478,7 +7094,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 110
     },
@@ -6509,7 +7125,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 13200
     },
@@ -6540,7 +7156,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -6571,7 +7187,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -6602,7 +7218,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -6633,7 +7249,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 1320
     },
@@ -6664,7 +7280,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -6695,7 +7311,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -6726,7 +7342,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -6757,7 +7373,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 220
     },
@@ -6788,7 +7404,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -6819,7 +7435,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 0
     },
@@ -6850,7 +7466,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Yoyo"
       ],
       "ref_price_jpy": 491
     },
@@ -6881,7 +7497,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 990
     },
@@ -6912,7 +7528,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -6943,7 +7559,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -6974,7 +7590,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 1140
     },
@@ -7005,7 +7621,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 550
     },
@@ -7036,7 +7652,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 1100
     },
@@ -7067,7 +7683,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -7098,7 +7714,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 770
     },
@@ -7129,7 +7745,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 880
     },
@@ -7160,7 +7776,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -7191,7 +7807,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -7222,7 +7838,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 15000
     },
@@ -7253,7 +7869,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 880
     },
@@ -7284,7 +7900,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -7315,7 +7931,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -7346,7 +7962,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     },
@@ -7377,7 +7993,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 547
     },
@@ -7408,7 +8024,7 @@
       "scheduled_time": null,
       "in_backup_pool": true,
       "buyers": [
-        "共用"
+        "Kelly"
       ],
       "ref_price_jpy": 0
     }

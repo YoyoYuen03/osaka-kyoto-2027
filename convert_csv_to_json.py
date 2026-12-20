@@ -866,6 +866,189 @@ STOP_CARD_TITLES = {
 }
 
 
+# Nested 必買 shopping items available inside scheduled shopping malls/hubs
+# Clicking a mall stop in the itinerary reveals these sub-cards with synced 已買 checkboxes
+MALL_SHOPPING_MAP = {
+    # Day 1: 京都站 Shopping（JR 京都伊勢丹 ＆ 京都 Porta）
+    "KY-003": [
+        {"item_id": "KY-054", "shop": "伊勢丹 B1F"},
+        {"item_id": "KY-053", "shop": "伊勢丹 B1F"},
+        {"item_id": "KY-052", "shop": "京都站店"},
+        {"item_id": "JP-006", "shop": "京都站伴手禮"},
+        {"item_id": "JP-032", "shop": "京都 Porta"},
+        {"item_id": "JP-031", "shop": "京都 Porta"},
+        {"item_id": "OS-067", "shop": "Porta B2F"},
+        {"item_id": "JP-011", "shop": "Porta 3COINS"},
+        {"item_id": "JP-065", "shop": "Porta 3COINS"},
+        {"item_id": "JP-066", "shop": "Porta 3COINS"},
+        {"item_id": "JP-073", "shop": "Porta 3COINS"},
+        {"item_id": "JP-015", "shop": "Porta JINS"},
+        {"item_id": "JP-029", "shop": "Porta Tutuanna"},
+        {"item_id": "JP-056", "shop": "Porta Maison de FLEUR"},
+        {"item_id": "JP-017", "shop": "伊勢丹專櫃"},
+        {"item_id": "JP-062", "shop": "伊勢丹專櫃"},
+        {"item_id": "JP-063", "shop": "伊勢丹專櫃"},
+        {"item_id": "JP-076", "shop": "伊勢丹專櫃"},
+    ],
+    # Day 2: 河原町商圈（京都 BAL／京都高島屋／錦市場）
+    "KY-037": [
+        {"item_id": "JP-028", "shop": "京都 BAL"},
+        {"item_id": "JP-039", "shop": "京都 BAL MUJI"},
+        {"item_id": "KY-052", "shop": "京都高島屋 3F"},
+        {"item_id": "KY-054", "shop": "京都高島屋 B1F"},
+        {"item_id": "KY-051", "shop": "錦市場分店"},
+        {"item_id": "JP-014", "shop": "藤井大丸 1F"},
+        {"item_id": "JP-017", "shop": "京都高島屋"},
+        {"item_id": "JP-058", "shop": "京都高島屋"},
+        {"item_id": "JP-044", "shop": "京都高島屋"},
+        {"item_id": "JP-052", "shop": "京都高島屋"},
+        {"item_id": "JP-076", "shop": "京都高島屋"},
+        {"item_id": "JP-062", "shop": "京都高島屋"},
+        {"item_id": "JP-019", "shop": "京都高島屋"},
+        {"item_id": "JP-055", "shop": "京都高島屋"},
+        {"item_id": "JP-072", "shop": "京都高島屋"},
+    ],
+    # Day 4: 阪急うめだ本店（1F POLÈNE・2F 專櫃美妝・B1/B2 甜點）
+    "OS-066": [
+        {"item_id": "OS-042", "shop": "B2F 甜點區"},
+        {"item_id": "JP-006", "shop": "B1F 伴手禮"},
+        {"item_id": "JP-032", "shop": "B1F 伴手禮"},
+        {"item_id": "JP-055", "shop": "1F ANTEPRIMA"},
+        {"item_id": "JP-017", "shop": "2F Dior"},
+        {"item_id": "JP-058", "shop": "2F Dior"},
+        {"item_id": "JP-044", "shop": "2F DECORTÉ"},
+        {"item_id": "JP-052", "shop": "2F DECORTÉ"},
+        {"item_id": "JP-076", "shop": "2F DECORTÉ"},
+        {"item_id": "JP-062", "shop": "2F GIVENCHY"},
+        {"item_id": "JP-063", "shop": "2F 植村秀"},
+        {"item_id": "JP-049", "shop": "2F Celvoke"},
+        {"item_id": "JP-019", "shop": "2F CHANEL"},
+        {"item_id": "JP-028", "shop": "2F BYREDO"},
+        {"item_id": "JP-072", "shop": "ReFa 專櫃"},
+    ],
+    # Day 4: LUCUA / LUCUA 1100（全趟最強一站式血拼商場！）
+    "OS-030": [
+        {"item_id": "OS-067", "shop": "LUCUA 1100 2F"},
+        {"item_id": "JP-014", "shop": "LUCUA 1100 3F SHIRO"},
+        {"item_id": "JP-061", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-064", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-068", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-069", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-075", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-025", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-026", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-030", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-046", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-051", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-044", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-052", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-076", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-062", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-063", "shop": "3F @cosme OSAKA"},
+        {"item_id": "JP-072", "shop": "3F @cosme OSAKA"},
+        {"item_id": "OS-068", "shop": "LUCUA 8F track"},
+        {"item_id": "JP-011", "shop": "LUCUA 8F 3COINS"},
+        {"item_id": "JP-065", "shop": "LUCUA 8F 3COINS"},
+        {"item_id": "JP-066", "shop": "LUCUA 8F 3COINS"},
+        {"item_id": "JP-073", "shop": "LUCUA 8F 3COINS"},
+        {"item_id": "JP-018", "shop": "館內 PLAZA"},
+        {"item_id": "JP-015", "shop": "館內 JINS"},
+        {"item_id": "JP-056", "shop": "Maison de FLEUR"},
+    ],
+    # Day 6: 心齋橋 PARCO（9–11F HANDS ＆ 選物）
+    "OS-002": [
+        {"item_id": "JP-008", "shop": "9–11F HANDS"},
+        {"item_id": "JP-009", "shop": "9–11F HANDS"},
+        {"item_id": "JP-018", "shop": "9–11F HANDS"},
+        {"item_id": "JP-022", "shop": "9–11F HANDS"},
+        {"item_id": "JP-026", "shop": "9–11F HANDS"},
+        {"item_id": "JP-027", "shop": "9–11F HANDS"},
+        {"item_id": "JP-050", "shop": "9–11F HANDS"},
+        {"item_id": "JP-054", "shop": "9–11F HANDS"},
+        {"item_id": "JP-064", "shop": "9–11F HANDS"},
+        {"item_id": "JP-075", "shop": "9–11F HANDS"},
+    ],
+    # Day 6: 大丸心齋橋店（B1F 茅乃舍 ＆ 專櫃補貨）
+    "OS-003": [
+        {"item_id": "OS-003", "shop": "B1F 茅乃舍"},
+        {"item_id": "JP-014", "shop": "SHIRO 專櫃"},
+        {"item_id": "JP-017", "shop": "1F Dior"},
+        {"item_id": "JP-058", "shop": "1F Dior"},
+        {"item_id": "JP-044", "shop": "1F DECORTÉ"},
+        {"item_id": "JP-052", "shop": "1F DECORTÉ"},
+        {"item_id": "JP-076", "shop": "1F DECORTÉ"},
+        {"item_id": "JP-049", "shop": "Celvoke"},
+        {"item_id": "JP-063", "shop": "1F 植村秀"},
+        {"item_id": "JP-062", "shop": "1F GIVENCHY"},
+        {"item_id": "JP-019", "shop": "1F CHANEL"},
+        {"item_id": "JP-055", "shop": "ANTEPRIMA"},
+        {"item_id": "JP-072", "shop": "ReFa 專櫃"},
+    ],
+    # Day 7: 梅田商圈（Grand Front 北館 MUJI／LINKS／Yodobashi）
+    "OS-033": [
+        {"item_id": "JP-031", "shop": "Grand Front"},
+        {"item_id": "JP-012", "shop": "北館 3–4F MUJI"},
+        {"item_id": "JP-039", "shop": "北館 3–4F MUJI"},
+        {"item_id": "JP-022", "shop": "Yodobashi 梅田"},
+        {"item_id": "JP-054", "shop": "Yodobashi 梅田"},
+        {"item_id": "JP-072", "shop": "Yodobashi 梅田"},
+        {"item_id": "JP-027", "shop": "旁・阪急三番街"},
+    ],
+    # Day 8: 最終退稅採購（心齋橋＆難波藥妝・DAISO・專賣店）
+    "JP-008": [
+        {"item_id": "JP-037", "shop": "大國藥妝獨家"},
+        {"item_id": "JP-040", "shop": "各大藥妝店"},
+        {"item_id": "JP-067", "shop": "藥妝醫藥品區"},
+        {"item_id": "JP-071", "shop": "藥妝保健區"},
+        {"item_id": "JP-078", "shop": "藥妝醫藥品區"},
+        {"item_id": "JP-077", "shop": "各大藥妝店"},
+        {"item_id": "JP-070", "shop": "各大藥妝店"},
+        {"item_id": "JP-074", "shop": "唐吉訶德/藥妝"},
+        {"item_id": "JP-045", "shop": "唐吉訶德/藥妝"},
+        {"item_id": "JP-013", "shop": "各大藥妝店"},
+        {"item_id": "JP-034", "shop": "各大藥妝店"},
+        {"item_id": "JP-030", "shop": "各大藥妝店"},
+        {"item_id": "JP-035", "shop": "各大藥妝店"},
+        {"item_id": "JP-041", "shop": "各大藥妝店"},
+        {"item_id": "JP-047", "shop": "各大藥妝店"},
+        {"item_id": "JP-053", "shop": "各大藥妝店"},
+        {"item_id": "JP-061", "shop": "各大藥妝店"},
+        {"item_id": "JP-069", "shop": "各大藥妝店"},
+        {"item_id": "JP-010", "shop": "心齋橋 DAISO"},
+        {"item_id": "JP-036", "shop": "心齋橋 DAISO"},
+        {"item_id": "JP-057", "shop": "心齋橋 DAISO"},
+        {"item_id": "JP-048", "shop": "Seria / DAISO"},
+        {"item_id": "JP-024", "shop": "心齋橋 Converse"},
+        {"item_id": "JP-015", "shop": "心齋橋 JINS"},
+        {"item_id": "JP-038", "shop": "難波地下街"},
+    ],
+    # Day 8: 難波公園 ＆ 旁・難波 CITY
+    "OS-070": [
+        {"item_id": "JP-031", "shop": "難波 Parks"},
+        {"item_id": "JP-021", "shop": "難波 CITY 南館 2F"},
+        {"item_id": "JP-029", "shop": "難波 CITY"},
+    ],
+}
+
+
+def infer_buyers(item_id, highlights, sources):
+    found = []
+    if item_id in BUYER_MAP:
+        for b in BUYER_MAP[item_id]:
+            if b not in found:
+                found.append(b)
+    hay = f"{highlights} {sources}".lower()
+    for name in ("Kelly", "Tiffany", "Yoyo"):
+        if name.lower() in hay and name not in found:
+            found.append(name)
+    # Keep canonical order: Kelly, Tiffany, Yoyo
+    order = {"Kelly": 0, "Tiffany": 1, "Yoyo": 2}
+    if found:
+        found.sort(key=lambda x: order.get(x, 99))
+        return found
+    return ["共用"]
+
+
 def main():
     # Build schedule lookup from DAYS_CONFIG
     scheduled_lookup = {}
@@ -888,7 +1071,7 @@ def main():
 
             sched = scheduled_lookup.get(item_id)
             booking_tier = classify_booking(row["reservation_required"])
-            buyers = BUYER_MAP.get(item_id, ["共用"])
+            buyers = infer_buyers(item_id, row["highlights"], row["sources"])
             ref_price = extract_price_jpy(item_id, row["highlights"])
             confirmed = CONFIRMED_BOOKINGS.get(item_id)
 
@@ -922,16 +1105,20 @@ def main():
                 "ref_price_jpy": ref_price,
             })
 
-    # Verify all scheduled stop IDs exist in items and attach concise card_title
+    # Verify all scheduled stop IDs and mall_items exist in items, and attach concise card_title + mall_items
     item_ids = {it["id"] for it in items}
     days_out = []
     for d in DAYS_CONFIG:
         enriched_stops = []
         for s in d["stops"]:
             assert s["item_id"] in item_ids, f"Missing item_id {s['item_id']} in Day {d['day']}"
+            m_items = MALL_SHOPPING_MAP.get(s["item_id"], [])
+            for mi in m_items:
+                assert mi["item_id"] in item_ids, f"Missing mall item_id {mi['item_id']} in {s['item_id']}"
             enriched_stops.append({
                 **s,
                 "card_title": STOP_CARD_TITLES.get(s["item_id"], ""),
+                "mall_items": m_items,
             })
         days_out.append({**d, "stops": enriched_stops})
 
