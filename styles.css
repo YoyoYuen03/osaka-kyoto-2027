@@ -563,19 +563,77 @@ body {
   background: rgba(255, 255, 255, 0.78);
 }
 
-.stop-acc-head {
+.stop-acc-row {
+  display: flex;
+  align-items: stretch;
   width: 100%;
+}
+
+.done-check-pill {
+  flex: 0 0 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 2px 10px 8px;
+  cursor: pointer;
+  user-select: none;
+  color: var(--ink-muted);
+  font-size: 0.63rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.done-check-pill .done-checkbox {
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  accent-color: var(--matcha);
+  cursor: pointer;
+}
+
+.done-check-pill.is-done {
+  color: var(--matcha-dark);
+}
+
+.stop-card.is-done-card,
+.place-card.is-done-card {
+  background: #F4F7F4;
+  border-color: #CFE0D4;
+}
+
+.stop-card.is-done-card .stop-card-title,
+.place-card.is-done-card .stop-card-title {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+
+.stop-card.is-done-card .stop-card-sub,
+.place-card.is-done-card .stop-card-sub {
+  opacity: 0.72;
+}
+
+.stop-acc-head {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px 13px;
+  gap: 8px;
+  padding: 12px 12px 12px 6px;
   border: 0;
   background: transparent;
   text-align: left;
   cursor: pointer;
   color: inherit;
   font-family: inherit;
+}
+
+/* Phrasebook cards don't have left done checkbox, keep full left padding */
+.jp-phrase-card .stop-acc-head {
+  width: 100%;
+  padding: 12px 13px;
 }
 
 .stop-acc-main {

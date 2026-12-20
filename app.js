@@ -365,6 +365,17 @@ function closeModal(id) {
   document.getElementById(id)?.classList.remove("open");
 }
 
+function getDoneLabel(category) {
+  if (category === "必去") return "已去";
+  if (category === "必食") return "已食";
+  if (category === "必買") return "已買";
+  return "已完成";
+}
+
+function isItemDone(itemId) {
+  return !!SyncStore.state.taxChecklist[`done:${itemId}`];
+}
+
 function getVoteInfo(itemId) {
   const v = SyncStore.state.votes[itemId] || { love: [], like: [] };
   const loveArr = Array.isArray(v.love) ? v.love : [];
@@ -494,27 +505,35 @@ function renderItinerary() {
       const emoji = mealMeta ? mealMeta.emoji : (catEmojiMap[item.category] || "📍");
       const isBooked = isItemBooked(item);
       const isOpen = openSet.has(idx);
+      const isDone = isItemDone(item.id);
+      const doneLabel = getDoneLabel(item.category);
       const bookedBadgeText = item.booking_ref ? `✅ 已訂位 ${item.booking_ref}` : "✅ 已訂位";
       const displayTitle = stop.card_title || item.name_zh_en;
       const needsBookPill = !isBooked && (item.booking_tier === "must" || item.booking_tier === "recommended");
 
       return `
-        <article class="stop-card cat-${esc(item.category)} ${mealMeta ? mealMeta.cls : ""} ${isOpen ? "is-open" : ""}" data-stop-idx="${idx}">
-          <button type="button" class="stop-acc-head" data-toggle-stop="${idx}" aria-expanded="${isOpen}">
-            <div class="stop-acc-main">
-              <div class="stop-acc-meta">
-                <span class="time-badge num">${emoji} ${esc(stop.time)}</span>
-                <span class="stop-dur">約 ${esc(stop.duration)}</span>
-                ${stop.group_tag ? `<span class="badge badge-split-group">${esc(stop.group_tag)}</span>` : ""}
-                ${isBooked ? `<span class="badge badge-booked-ok">${esc(bookedBadgeText)}</span>` : ""}
-                ${!isBooked && item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 必食</span>` : ""}
-                ${needsBookPill ? `<span class="badge badge-book-soft">📌 ${item.booking_tier === "must" ? "必預約" : "建議預約"}</span>` : ""}
+        <article class="stop-card cat-${esc(item.category)} ${mealMeta ? mealMeta.cls : ""} ${isOpen ? "is-open" : ""} ${isDone ? "is-done-card" : ""}" data-stop-idx="${idx}">
+          <div class="stop-acc-row">
+            <label class="done-check-pill ${isDone ? "is-done" : ""}" title="勾選標記為${doneLabel}">
+              <input type="checkbox" class="done-checkbox" data-toggle-item-done="${esc(item.id)}" data-done-label="${doneLabel}" ${isDone ? "checked" : ""} />
+              <span>${doneLabel}</span>
+            </label>
+            <button type="button" class="stop-acc-head" data-toggle-stop="${idx}" aria-expanded="${isOpen}">
+              <div class="stop-acc-main">
+                <div class="stop-acc-meta">
+                  <span class="time-badge num">${emoji} ${esc(stop.time)}</span>
+                  <span class="stop-dur">約 ${esc(stop.duration)}</span>
+                  ${stop.group_tag ? `<span class="badge badge-split-group">${esc(stop.group_tag)}</span>` : ""}
+                  ${isBooked ? `<span class="badge badge-booked-ok">${esc(bookedBadgeText)}</span>` : ""}
+                  ${!isBooked && item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 必食</span>` : ""}
+                  ${needsBookPill ? `<span class="badge badge-book-soft">📌 ${item.booking_tier === "must" ? "必預約" : "建議預約"}</span>` : ""}
+                </div>
+                <h3 class="stop-card-title">${esc(displayTitle)}</h3>
+                <p class="stop-card-sub">📍 ${esc(item.area)} · ${esc(item.name_jp)}</p>
               </div>
-              <h3 class="stop-card-title">${esc(displayTitle)}</h3>
-              <p class="stop-card-sub">📍 ${esc(item.area)} · ${esc(item.name_jp)}</p>
-            </div>
-            <span class="stop-acc-chevron" aria-hidden="true">⌄</span>
-          </button>
+              <span class="stop-acc-chevron" aria-hidden="true">⌄</span>
+            </button>
+          </div>
 
           <div class="stop-acc-body-wrap">
             <div class="stop-acc-body-inner">
@@ -573,7 +592,7 @@ function renderItinerary() {
               <div>
                 <strong>${dayObj.day === 9 ? "當日退房住宿" : "今晚入住飯店"}：${esc(hotel.name_zh)}</strong><br />
                 <span>${esc(hotel.name_jp)} · ${esc(hotel.station)}</span><br />
-                <a class="memo-hotel-link" href="${esc(hotel.google_maps_url)}" target="_blank" rel="noopener">📍 開啟飯店 Google Maps 導航 ↗</a>
+                <a class="memo-hotel-link" href="${esc(hotel.google_maps_url)}" target="_blank" rel="noopener">📍 查看飯店 Google Maps ↗</a>
               </div>
             </div>
           ` : ""}
@@ -636,6 +655,8 @@ function renderVoteCard(item, loveLabel, likeLabel) {
   const v = getVoteInfo(item.id);
   const isOpen = uiState.openCatCards.has(item.id);
   const isBooked = isItemBooked(item);
+  const isDone = isItemDone(item.id);
+  const doneLabel = getDoneLabel(item.category);
   const bookedBadgeText = item.booking_ref ? `✅ 已訂位 ${item.booking_ref}` : "✅ 已訂位";
   const dayBadge = item.scheduled_day
     ? `<span class="badge badge-day">Day ${item.scheduled_day}</span>`
@@ -666,22 +687,28 @@ function renderVoteCard(item, loveLabel, likeLabel) {
     : "";
 
   return `
-    <article class="place-card cat-${esc(item.category)} ${item.must_eat_locked ? "is-must-eat" : ""} ${isOpen ? "is-open" : ""}" data-cat-card-id="${esc(item.id)}">
-      <button type="button" class="stop-acc-head" data-toggle-cat-card="${esc(item.id)}" data-card-cat="${esc(item.category)}" aria-expanded="${isOpen}">
-        <div class="stop-acc-main">
-          <div class="stop-acc-meta">
-            ${isBooked ? `<span class="badge badge-booked-ok">${esc(bookedBadgeText)}</span>` : ""}
-            ${item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 指定必食</span>` : ""}
-            <span class="badge badge-cat-${esc(item.category)}">${esc(item.city)} · ${esc(item.area)}</span>
-            ${dayBadge}
-            ${!isBooked && item.booking_tier === "must" ? `<span class="badge badge-book-soft">📌 必預約</span>` : ""}
-            ${miniVotePill}
+    <article class="place-card cat-${esc(item.category)} ${item.must_eat_locked ? "is-must-eat" : ""} ${isOpen ? "is-open" : ""} ${isDone ? "is-done-card" : ""}" data-cat-card-id="${esc(item.id)}">
+      <div class="stop-acc-row">
+        <label class="done-check-pill ${isDone ? "is-done" : ""}" title="勾選標記為${doneLabel}">
+          <input type="checkbox" class="done-checkbox" data-toggle-item-done="${esc(item.id)}" data-done-label="${doneLabel}" ${isDone ? "checked" : ""} />
+          <span>${doneLabel}</span>
+        </label>
+        <button type="button" class="stop-acc-head" data-toggle-cat-card="${esc(item.id)}" data-card-cat="${esc(item.category)}" aria-expanded="${isOpen}">
+          <div class="stop-acc-main">
+            <div class="stop-acc-meta">
+              ${isBooked ? `<span class="badge badge-booked-ok">${esc(bookedBadgeText)}</span>` : ""}
+              ${item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 指定必食</span>` : ""}
+              <span class="badge badge-cat-${esc(item.category)}">${esc(item.city)} · ${esc(item.area)}</span>
+              ${dayBadge}
+              ${!isBooked && item.booking_tier === "must" ? `<span class="badge badge-book-soft">📌 必預約</span>` : ""}
+              ${miniVotePill}
+            </div>
+            <h3 class="stop-card-title">${esc(item.name_zh_en)}</h3>
+            <p class="stop-card-sub">${esc(subLine)}</p>
           </div>
-          <h3 class="stop-card-title">${esc(item.name_zh_en)}</h3>
-          <p class="stop-card-sub">${esc(subLine)}</p>
-        </div>
-        <span class="stop-acc-chevron" aria-hidden="true">⌄</span>
-      </button>
+          <span class="stop-acc-chevron" aria-hidden="true">⌄</span>
+        </button>
+      </div>
 
       <div class="stop-acc-body-wrap">
         <div class="stop-acc-body-inner">
@@ -714,8 +741,7 @@ function renderVoteCard(item, loveLabel, likeLabel) {
 
 function renderCategoryList({ cat, stateObj, listId, countId, cityContainerId, statusContainerId, loveLabel, likeLabel, cityOptions, withSort }) {
   renderFilterChips(cityContainerId, cityOptions, stateObj.city, `cat-city-${cat}`);
-  let statusOpts = ["全部", "已排行程", "備案池"];
-  if (cat === "必食") statusOpts = ["全部", "⭐ 指定必食", "已排行程", "備案池"];
+  const statusOpts = ["全部", "已排行程", "備案池"];
   if (withSort) statusOpts.push("🔥 人氣最高");
   const activeStatusChip = stateObj.sort === "popular" ? "🔥 人氣最高" : stateObj.status;
   renderFilterChips(statusContainerId, statusOpts, activeStatusChip, `cat-status-${cat}`);
@@ -733,7 +759,9 @@ function renderCategoryList({ cat, stateObj, listId, countId, cityContainerId, s
   });
 
   if (stateObj.sort === "popular") {
-    rows = [...rows].sort((a, b) => getVoteInfo(b.id).totalScore - getVoteInfo(a.id).totalScore);
+    rows = rows
+      .filter((it) => getVoteInfo(it.id).totalScore > 0)
+      .sort((a, b) => getVoteInfo(b.id).totalScore - getVoteInfo(a.id).totalScore);
   } else if (cat === "必食") {
     // Bubble ⭐ 指定必食 to the top by default in 必食 tab for instant visibility
     rows = [...rows].sort((a, b) => Number(!!b.must_eat_locked) - Number(!!a.must_eat_locked));
@@ -742,7 +770,11 @@ function renderCategoryList({ cat, stateObj, listId, countId, cityContainerId, s
   document.getElementById(countId).textContent = `顯示 ${rows.length} 筆`;
   const listEl = document.getElementById(listId);
   if (!rows.length) {
-    listEl.innerHTML = `<div class="empty-state">目前篩選條件下沒有符合的項目，試試切換地區或清空關鍵字！</div>`;
+    const emptyMsg =
+      stateObj.sort === "popular"
+        ? `目前還沒有已投票的「${esc(cat)}」項目，快去點開卡片按 ❤️ 或 👍 投票吧！`
+        : "目前篩選條件下沒有符合的項目，試試切換地區或清空關鍵字！";
+    listEl.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
     return;
   }
 
@@ -750,7 +782,7 @@ function renderCategoryList({ cat, stateObj, listId, countId, cityContainerId, s
   const rowIdsCsv = rows.map((it) => it.id).join(",");
   listEl.innerHTML = `
     <div class="cat-list-bar">
-      <span class="cat-list-hint">👆 點擊任一張卡片展開詳情與投票</span>
+      <span class="cat-list-hint">👆 左側可勾選「${esc(getDoneLabel(cat))}」・點擊展開詳情與投票</span>
       <button type="button" class="btn-toggle-all" data-toggle-all-cat="${esc(cat)}" data-visible-ids="${esc(rowIdsCsv)}">
         ${allOpen ? "全部收合" : "展開全部"}
       </button>
@@ -780,7 +812,7 @@ function renderCategoryViews() {
     countId: "count-must-eat",
     cityContainerId: "filter-must-eat-city",
     statusContainerId: "filter-must-eat-status",
-    loveLabel: "必去 ❤️",
+    loveLabel: "必食 ❤️",
     likeLabel: "可食 👍",
     cityOptions: ["全部", "京都", "大阪", "通用／跨城"],
     withSort: true,
@@ -2282,7 +2314,7 @@ function bindEvents() {
     }
   });
 
-  // Tax-free prep checklist checkbox change
+  // Tax-free prep checklist & Item done (已去/已食/已買) checkbox change
   document.addEventListener("change", (e) => {
     const chk = e.target.closest("[data-toggle-tax-check]");
     if (chk) {
@@ -2292,6 +2324,20 @@ function bindEvents() {
       renderTaxFreeGuide();
       showToast(chk.checked ? "已完成退稅準備步驟 ✓" : "已取消勾選");
       SyncStore.sendCloudOp({ op: "setTaxCheck", stepId: id, checked: chk.checked });
+      return;
+    }
+
+    const doneChk = e.target.closest("[data-toggle-item-done]");
+    if (doneChk) {
+      const itemId = doneChk.dataset.toggleItemDone;
+      const label = doneChk.dataset.doneLabel || "已完成";
+      const key = `done:${itemId}`;
+      SyncStore.state.taxChecklist[key] = doneChk.checked;
+      SyncStore.saveLocal();
+      renderItinerary();
+      renderCategoryViews();
+      showToast(doneChk.checked ? `✅ 已標記為「${label}」` : `已取消「${label}」`);
+      SyncStore.sendCloudOp({ op: "setTaxCheck", stepId: key, checked: doneChk.checked });
     }
   });
 }
