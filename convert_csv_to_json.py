@@ -1031,7 +1031,7 @@ MALL_SHOPPING_MAP = {
 }
 
 
-def infer_buyers(item_id, highlights, sources):
+def infer_buyers(item_id, category, highlights, sources):
     found = []
     if item_id in BUYER_MAP:
         for b in BUYER_MAP[item_id]:
@@ -1046,7 +1046,7 @@ def infer_buyers(item_id, highlights, sources):
     if found:
         found.sort(key=lambda x: order.get(x, 99))
         return found
-    return ["共用"]
+    return ["Tiffany"] if category == "必買" else ["共用"]
 
 
 def main():
@@ -1071,7 +1071,7 @@ def main():
 
             sched = scheduled_lookup.get(item_id)
             booking_tier = classify_booking(row["reservation_required"])
-            buyers = infer_buyers(item_id, row["highlights"], row["sources"])
+            buyers = infer_buyers(item_id, row["category"], row["highlights"], row["sources"])
             ref_price = extract_price_jpy(item_id, row["highlights"])
             confirmed = CONFIRMED_BOOKINGS.get(item_id)
 

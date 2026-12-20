@@ -819,6 +819,14 @@ function renderVoteCard(item, loveLabel, likeLabel) {
     ? `<div style="margin:-2px 0 8px; font-size:0.74rem; color:var(--ink-secondary); font-weight:600;">🗳️ 已投票：${esc(voterParts.join(" ｜ "))}</div>`
     : "";
 
+  const buyerPill =
+    item.category === "必買"
+      ? (() => {
+          const bMeta = getBuyerBadgeMeta(item.buyers);
+          return `<span class="mall-buyer-tag ${bMeta.cls}">${esc(bMeta.label)}</span>`;
+        })()
+      : "";
+
   return `
     <article class="place-card cat-${esc(item.category)} ${item.must_eat_locked ? "is-must-eat" : ""} ${isOpen ? "is-open" : ""} ${isDone ? "is-done-card" : ""}" data-cat-card-id="${esc(item.id)}">
       <div class="stop-acc-row">
@@ -831,6 +839,7 @@ function renderVoteCard(item, loveLabel, likeLabel) {
             <div class="stop-acc-meta">
               ${isBooked ? `<span class="badge badge-booked-ok">${esc(bookedBadgeText)}</span>` : ""}
               ${item.must_eat_locked ? `<span class="badge badge-must-eat">⭐ 指定必食</span>` : ""}
+              ${buyerPill}
               <span class="badge badge-cat-${esc(item.category)}">${esc(item.city)} · ${esc(item.area)}</span>
               ${dayBadge}
               ${!isBooked && item.booking_tier === "must" ? `<span class="badge badge-book-soft">📌 必預約</span>` : ""}
